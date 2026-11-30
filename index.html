@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《凡骨登仙》— 传统工笔重彩国风 · 竖屏修仙牌局</title>
+  <style>
+    :root {
+      --silk: #f5ebd4;
+      --silk-deep: #e8d8b5;
+      --xuan: #183433;
+      --xuan-dark: #102424;
+      --gold: #cfa34f;
+      --gold-bright: #f4cf72;
+      --water: #1e5b88;
+      --wood: #1f6f58;
+      --fire: #a82c22;
+      --metal: #9e6b1b;
+      --demon: #7c3aed;
+      --ink: #241f19;
+      --muted: #5f584a;
+      --gb-font: "STKaiti", "KaiTi", "Songti SC", "Microsoft YaHei", serif;
+      --ui-font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background:
+        radial-gradient(circle at 50% 18%, #1d3c3a 0%, #0d1c1c 62%, #071010 100%);
+      color: var(--ink);
+      font-family: var(--gb-font);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+      padding: 10px 0;
+    }
+    /* 可选轻量 CRT 扫线（默认关闭，可在菜单开启，不破坏工笔重彩清透感） */
+    body.crt::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 999;
+    }
+    body.crt-surge::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.24) 0px,
+        rgba(0, 0, 0, 0.24) 1px,
+        rgba(56, 189, 248, 0.05) 2px,
+        rgba(244, 180, 72, 0.05) 4px
+      );
+      z-index: 999;
+    }
+
+    /* 原生 9:16 竖屏工笔青绿山水真机画框 */
+    #app {
+      width: min(430px, 100vw);
+      height: min(860px, 100dvh);
+      min-height: 660px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border-radius: 22px;
+      background-color: #efe3c8;
+      background-image: url("./assets/raw/gongbi-bg-portrait.jpg");
+      background-size: cover;
+      background-position: center;
+      box-shadow:
+        0 26px 68px rgba(0, 0, 0, 0.68),
+        0 0 0 3px var(--gold),
+        0 0 0 6px var(--xuan);
+    }
+    #app.boss-mode {
+      box-shadow:
+        0 26px 68px rgba(0, 0, 0, 0.72),
+        0 0 0 3px #d9463e,
+        0 0 28px rgba(217, 70, 62, 0.55);
+    }
+    #app.bg-pulse {
+      box-shadow:
+        0 0 0 4px #f7d77e,
+        0 0 56px rgba(247, 215, 126, 0.75),
+        inset 0 0 38px rgba(56, 189, 248, 0.3) !important;
+    }
+
+    @media (max-width: 500px) {
+      body { padding: 0; align-items: stretch; }
+      #app {
+        width: 100vw;
+        height: 100dvh;
+        min-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* ===== 顶栏：庄重玄青描金宗门卷轴 ===== */
+    .gb-topbar {
+      background: linear-gradient(180deg, rgba(24, 52, 50, 0.96), rgba(15, 35, 35, 0.94));
+      border-bottom: 2px solid var(--gold);
+      padding: 7px 10px 6px;
+      color: #f7ebd0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      z-index: 40;
+      box-shadow: 0 4px 12px rgba(10, 24, 24, 0.38);
+    }
+    .top-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .realm-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.5px;
+    }
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: #224240;
+      border: 1px solid rgba(207, 163, 79, 0.75);
+      color: #faefd5;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--ui-font);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .icon-btn:hover { background: #2d5754; border-color: var(--gold-bright); }
+    .icon-btn.gold { color: #fde49b; background: #2b4a42; border-color: #e6bd62; }
+    .top-row-2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-bar-wrap {
+      flex: 1;
+      height: 12px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(207, 163, 79, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2ca98a, #f3c860);
+      transition: width 0.25s ease;
+    }
+    .score-bar-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: var(--ui-font);
+      color: #fffdf5;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+    }
+    .boss-pill {
+      background: rgba(168, 44, 34, 0.9);
+      border: 1px solid #f4cf72;
+      color: #fff3da;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--ui-font);
+      line-height: 1.35;
+    }
+
+    /* 更多抽屉菜单（道果 / 战报 / CRT / 重开） */
+    .more-drawer {
+      position: absolute;
+      top: 100%;
+      right: 8px;
+      width: 268px;
+      background: linear-gradient(180deg, #1b3837, #112626);
+      border: 2px solid var(--gold);
+      border-radius: 0 0 10px 10px;
+      padding: 10px;
+      color: #f5e8cb;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      font-family: var(--ui-font);
+      font-size: 12px;
+    }
+    .drawer-log {
+      max-height: 112px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(207, 163, 79, 0.35);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 11px;
+      line-height: 1.5;
+      margin: 6px 0 8px;
+      color: #d6e4df;
+    }
+
+    /* ===== 上部：本命法宝神龛 + 朱砂道符架 ===== */
+    .shelf-wrap {
+      padding: 6px 8px 0;
+      position: relative;
+      z-index: 30;
+    }
+    .shelf-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .art-slots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 1px;
+    }
+    .art-slots::-webkit-scrollbar { display: none; }
+    .art-card {
+      width: 56px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #faf1db, #e8d5ac);
+      border: 1.5px solid #c2923b;
+      box-shadow: inset 0 0 0 1px #1d3d3b, 0 3px 8px rgba(15, 32, 31, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 2px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .art-card.selected {
+      border-color: #b83728;
+      box-shadow: 0 0 0 2px #f6cf6e, 0 6px 14px rgba(184, 55, 40, 0.45);
+      transform: translateY(-3px);
+    }
+    .art-card.empty-slot {
+      background: rgba(24, 52, 50, 0.32);
+      border: 1.5px dashed rgba(207, 163, 79, 0.65);
+      box-shadow: none;
+      justify-content: center;
+      color: #2c4a46;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: default;
+    }
+    .art-card.idle-float {
+      animation: artIdleFloat 3.6s ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+    @keyframes artIdleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .art-sprite {
+      width: 42px;
+      height: 42px;
+      background-image: url("./assets/raw/gongbi-icons-sheet.jpg");
+      background-size: 400% 200%;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    .art-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: #251e16;
+      line-height: 1;
+      max-width: 52px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .art-tag-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: #9e261b;
+      color: #fff5df;
+      font-family: var(--ui-font);
+    }
+    .art-detail-pop {
+      margin-top: 5px;
+      background: linear-gradient(180deg, rgba(24, 52, 50, 0.96), rgba(16, 36, 36, 0.96));
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: #f6ebd1;
+      font-family: var(--ui-font);
+      font-size: 11px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .cons-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .cons-card {
+      background: linear-gradient(180deg, #fae7b6, #e6c677);
+      border: 1.5px solid #9c2b1e;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #881a12;
+      cursor: pointer;
+      max-width: 66px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    }
+    .cons-card.empty {
+      background: rgba(250, 240, 214, 0.55);
+      border-style: dashed;
+      border-color: rgba(156, 43, 30, 0.4);
+      color: #7c674f;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    /* ===== 核心计分仪：石青灵力 × 朱砂悟道 ===== */
+    .hand-preview {
+      margin: 5px 8px 0;
+      padding: 6px 9px 5px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(251, 244, 226, 0.92), rgba(238, 225, 196, 0.9));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(17, 36, 35, 0.22), inset 0 0 0 1px rgba(255, 250, 236, 0.7);
+      position: relative;
+      z-index: 25;
+    }
+    .hand-preview.on-fire {
+      border-color: #f7cf64 !important;
+      background: linear-gradient(180deg, rgba(255, 240, 204, 0.96), rgba(251, 214, 152, 0.94)) !important;
+      animation: flamePulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes flamePulse {
+      0% { box-shadow: 0 0 12px rgba(43, 110, 163, 0.65), 0 0 24px rgba(245, 158, 11, 0.65); }
+      100% { box-shadow: 0 0 20px rgba(250, 204, 21, 0.95), 0 0 36px rgba(184, 55, 40, 0.8); }
+    }
+    .score-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mini-stats {
+      font-family: var(--ui-font);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #2f3b38;
+      min-width: 50px;
+    }
+    .formula-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pill-qi {
+      background: linear-gradient(180deg, #2b6ea3, #17466e);
+      border: 1.5px solid #e6c16c;
+      color: #f4f9ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: var(--ui-font);
+      box-shadow: 0 3px 8px rgba(23, 70, 110, 0.3);
+      display: inline-block;
+    }
+    .pill-mult {
+      background: linear-gradient(180deg, #b83729, #821d14);
+      border: 1.5px solid #e6c16c;
+      color: #fff6ec;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: var(--ui-font);
+      box-shadow: 0 3px 8px rgba(130, 29, 20, 0.3);
+      display: inline-block;
+    }
+    .preview-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 3px;
+      border-top: 1px dashed rgba(168, 128, 56, 0.45);
+      font-family: var(--ui-font);
+      font-size: 11px;
+      font-weight: 700;
+      color: #264843;
+    }
+
+    /* ===== 中央主舞台（兼容牌桌/择劫/坊市/破境/终局） ===== */
+    .stage-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      z-index: 15;
+    }
+    .stage-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px 10px;
+    }
+
+    /* ===== 中央八卦聚灵阵台（常驻零跳变 + 阶段 1B 被拿起悬空展示） ===== */
+    .scoring-arena {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 6px 2px;
+      position: relative;
+      cursor: pointer;
+    }
+    .scoring-arena.arena-idle { cursor: default; }
+    .arena-badge {
+      font-family: var(--ui-font);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(250, 242, 222, 0.88);
+      border: 1.5px solid var(--gold);
+      color: #1f413d;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      max-width: 96%;
+      text-align: center;
+    }
+    .arena-badge.active {
+      background: rgba(22, 49, 48, 0.92);
+      color: #fbe6b0;
+      border-color: var(--gold-bright);
+    }
+    .arena-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 6px;
+      margin-top: 24px;
+      min-height: 118px;
+    }
+
+    /* ===== 真手绘工笔重彩灵牌 + 方案 2：单排 8 张弧形扇面（选中上浮不挡后牌） ===== */
+    .hand-dock-wrap {
+      position: relative;
+      z-index: 25;
+      padding-bottom: 8px;
+    }
+    .hand-fan-8 {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 32px 6px 6px;
+      min-height: 152px;
+      overflow: visible;
+    }
+    .spirit-card {
+      width: 68px;
+      height: 108px;
+      flex-shrink: 0;
+      background: #f6edd6;
+      border: 2px solid var(--suit-col, #1e5b88);
+      border-radius: 8px;
+      position: relative;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow:
+        inset 0 0 0 2px #faf0d7,
+        inset 0 0 0 3px #cfa34f,
+        0 6px 14px rgba(14, 29, 28, 0.44);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.22s cubic-bezier(0.18, 1.38, 0.36, 1), box-shadow 0.2s, filter 0.2s;
+    }
+    @media (min-width: 420px) {
+      .spirit-card {
+        width: 70px;
+        height: 110px;
+      }
+    }
+    .hand-fan-8 .spirit-card {
+      margin-left: var(--fan-overlap, -24px);
+      transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+    }
+    .hand-fan-8 .spirit-card:first-child { margin-left: 0; }
+    .spirit-card.selected {
+      /* 保持自然从左到右的 z-index 层叠顺序，仅垂直上浮，彻底避免遮挡右侧/后方的手牌 */
+      transform: translateY(calc(var(--fan-y, 0px) - 26px)) rotate(var(--fan-rot, 0deg)) !important;
+      border-color: #f4cf72;
+      box-shadow:
+        inset 0 0 0 2px #fff8e6,
+        inset 0 0 0 3px #f6cf6e,
+        0 14px 20px rgba(10, 24, 24, 0.48),
+        0 0 14px rgba(246, 207, 110, 0.88);
+    }
+    .spirit-card.kicker-dim { opacity: 0.74; }
+    .spirit-card.debuffed { filter: grayscale(0.75) brightness(0.8); }
+    .spirit-card.facedown {
+      background: linear-gradient(160deg, #271a38, #142228);
+      border-color: #a855f7;
+      justify-content: center;
+      align-items: center;
+      color: #e9d5ff;
+    }
+    .card-inner-clip {
+      position: absolute;
+      inset: 2px;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-portrait-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center top;
+    }
+    .card-emblem-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-emblem-sprite {
+      width: 54px;
+      height: 54px;
+      background-image: url("./assets/raw/gongbi-icons-sheet.jpg");
+      background-size: 400% 200%;
+      mix-blend-mode: multiply;
+    }
+    .card-top-hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 3px 3px 0;
+    }
+    .rank-tag {
+      background: rgba(251, 244, 226, 0.95);
+      border: 1px solid var(--suit-col, #1e5b88);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 11px;
+      font-weight: 900;
+      font-family: var(--ui-font);
+      color: var(--suit-col, #1e5b88);
+      line-height: 1.15;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+    .qi-tag {
+      background: rgba(23, 70, 110, 0.92);
+      color: #e0f2fe;
+      border: 1px solid #e6c16c;
+      border-radius: 4px;
+      padding: 0 3px;
+      font-size: 8.5px;
+      font-weight: 800;
+      font-family: var(--ui-font);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .card-foot {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(250, 242, 222, 0.88), rgba(242, 229, 197, 0.97));
+      border-top: 1px solid rgba(197, 155, 72, 0.65);
+      text-align: center;
+      font-size: 9px;
+      font-weight: 800;
+      font-family: var(--ui-font);
+      color: var(--suit-col, #231f1a);
+      padding: 2px 1px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seal-wax {
+      position: absolute;
+      bottom: 14px;
+      right: 2px;
+      z-index: 5;
+      background: #a82c22;
+      color: #fff4da;
+      border: 1px solid #f4cf72;
+      border-radius: 99px;
+      font-size: 8px;
+      font-weight: 800;
+      font-family: var(--ui-font);
+      padding: 1px 3px;
+      line-height: 1.1;
+    }
+    /* 强化与器韵工笔特效 */
+    .enh-glass .card-inner-clip { background: linear-gradient(135deg, #eef9ff, #c9eafb); }
+    .enh-iron .card-inner-clip { background: linear-gradient(180deg, #dde2e4, #b7c2c7); }
+    .enh-chaos .card-inner-clip { background: linear-gradient(160deg, #2d2042, #1c3944); }
+    .enh-gold .card-inner-clip { background: linear-gradient(160deg, #fff8d6, #f3d27a); }
+    .ed-golden_glow { box-shadow: inset 0 0 0 2px #fff8d6, 0 0 12px rgba(250, 204, 21, 0.72); }
+    .ed-cyan_lotus { box-shadow: inset 0 0 0 2px #d1fae5, 0 0 12px rgba(52, 211, 153, 0.72); }
+    .ed-purple_qi { box-shadow: inset 0 0 0 2px #f3e8ff, 0 0 14px rgba(192, 132, 252, 0.85); }
+    .ed-void { filter: invert(0.08) hue-rotate(25deg); border-color: #a855f7 !important; }
+
+    /* ===== 排序细条 & 底部三枚雕花操作大键 ===== */
+    .sort-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 10px 4px;
+      font-family: var(--ui-font);
+      font-size: 10px;
+      font-weight: 700;
+      color: #fbf3de;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+    .sort-btns { display: flex; gap: 4px; }
+    .mini-act {
+      background: rgba(22, 49, 48, 0.9);
+      border: 1px solid var(--gold);
+      color: #faefd5;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--ui-font);
+      cursor: pointer;
+    }
+    .mini-act:disabled { opacity: 0.42; cursor: not-allowed; }
+    .dock-row {
+      padding: 2px 10px 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.32fr;
+      gap: 7px;
+    }
+    .gb-btn {
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #d6a952;
+      font-family: var(--gb-font);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s;
+    }
+    .gb-btn:active:not(:disabled) { transform: translateY(2px); }
+    .gb-btn:disabled { opacity: 0.46; cursor: not-allowed; }
+    .gb-btn-blue { background: linear-gradient(180deg, #275c84, #173a57); color: #eef6ff; box-shadow: 0 3px 0 #0d2336; }
+    .gb-btn-green { background: linear-gradient(180deg, #266c5c, #17493e); color: #effbf7; box-shadow: 0 3px 0 #0d2c25; }
+    .gb-btn-red { background: linear-gradient(180deg, #b83728, #821d14); color: #fff5e1; border-color: #f4cf72; box-shadow: 0 3px 0 #55100a, 0 0 12px rgba(184, 55, 40, 0.35); }
+    .gb-btn-sm { padding: 6px 10px; font-size: 12px; font-family: var(--ui-font); }
+
+    /* ===== 工笔重彩面板（用于宗门/择劫/坊市/破境/教学/藏经阁） ===== */
+    .gb-panel {
+      background: linear-gradient(180deg, rgba(251, 244, 227, 0.94), rgba(240, 229, 202, 0.94));
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px;
+      color: var(--ink);
+      box-shadow: 0 6px 16px rgba(15, 32, 31, 0.28);
+      font-family: var(--ui-font);
+    }
+    .gb-card-item {
+      background: linear-gradient(180deg, #fcf6e6, #efe1c1);
+      border: 1.5px solid #c59b48;
+      border-radius: 9px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(18, 36, 35, 0.16);
+    }
+    .gb-card-item.highlight {
+      border-color: #b83728;
+      box-shadow: 0 4px 14px rgba(184, 55, 40, 0.22), inset 0 0 0 1px rgba(244, 207, 114, 0.65);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .modal-full {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      background: linear-gradient(180deg, rgba(246, 237, 214, 0.98), rgba(226, 236, 228, 0.98));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      background: linear-gradient(180deg, #1b3837, #132929);
+      border-bottom: 2px solid var(--gold);
+      padding: 10px 12px;
+      color: #f7ebd0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+      font-family: var(--ui-font);
+    }
+    .rank-ladder { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+    .rank-chip {
+      background: #fff9ec;
+      border: 1px solid #c59b48;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .rank-chip.immortal { border-color: #b83728; color: #9c2418; background: #fff0e8; }
+    .rank-chip.supreme { border-color: #7c3aed; color: #5b21b6; background: #f3e8ff; }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .guide-table th, .guide-table td { border: 1px solid #cbb68a; padding: 5px 6px; text-align: left; }
+    .guide-table th { background: #1c3a39; color: #f6d57d; }
+
+    /* ===== ADR-0003 v2 官方 6 阶段动画 & 粒子层 ===== */
+    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; }
+    #fx-float-layer { position: fixed; inset: 0; pointer-events: none; z-index: 210; overflow: hidden; }
+    #fx-win-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 220;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.72), rgba(56, 189, 248, 0.2) 55%, rgba(217, 119, 6, 0.12) 100%);
+    }
+    #fx-win-flash.active { animation: winFlashAnim 0.55s ease-out forwards; }
+    @keyframes winFlashAnim { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+
+    .fx-popup {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      font-family: var(--ui-font);
+      font-weight: 900;
+      font-size: 15px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.5px solid #e6c16c;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: fxPopupFloat calc(0.78s * var(--anim-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .fx-popup.qi { background: #17466e; color: #e0f2fe; border-color: #7dd3fc; }
+    .fx-popup.mult { background: #8f1d14; color: #fee2e2; border-color: #fca5a5; }
+    .fx-popup.xmult { background: #9a3412; color: #fef08a; border-color: #fde047; font-size: 17px; }
+    .fx-popup.gold { background: #78350f; color: #fef08a; border-color: #facc15; }
+    .fx-popup.syn { background: #14532d; color: #bbf7d0; border-color: #4ade80; }
+    .fx-popup.retrig { background: #4c1d95; color: #e9d5ff; border-color: #c084fc; font-size: 13px; }
+    @keyframes fxPopupFloat {
+      0% { opacity: 0; transform: translate(-50%, -12%) scale(0.45) rotate(-5deg); }
+      22% { opacity: 1; transform: translate(-50%, -62%) scale(1.16) rotate(2deg); }
+      58% { opacity: 1; transform: translate(-50%, -86%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -132%) scale(0.92); }
+    }
+    .fx-equation {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(18, 40, 39, 0.96);
+      border: 2.5px solid #f4cf72;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: var(--ui-font);
+      font-weight: 900;
+      font-size: 20px;
+      color: #fff6df;
+      box-shadow: 0 0 32px rgba(244, 207, 114, 0.72), 0 10px 26px rgba(0, 0, 0, 0.78);
+      white-space: nowrap;
+      animation: fxEqPop calc(1.05s * var(--anim-scale, 1)) cubic-bezier(0.18, 1.32, 0.36, 1) forwards;
+    }
+    .fx-equation .eq-qi { background: #17466e; color: #7dd3fc; border: 1.5px solid #38bdf8; border-radius: 5px; padding: 2px 7px; }
+    .fx-equation .eq-mult { background: #8f1d14; color: #fecaca; border: 1.5px solid #f87171; border-radius: 5px; padding: 2px 7px; }
+    .fx-equation .eq-tot { color: #fde047; font-size: 23px; }
+    @keyframes fxEqPop {
+      0% { opacity: 0; transform: translate(-50%, -38%) scale(0.42); }
+      22% { opacity: 1; transform: translate(-50%, -52%) scale(1.14); }
+      74% { opacity: 1; transform: translate(-50%, -54%) scale(1.02); }
+      100% { opacity: 0; transform: translate(-50%, -74%) scale(0.95); }
+    }
+    .fx-banner {
+      position: fixed;
+      top: 24%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, rgba(16, 36, 36, 0.95), rgba(148, 88, 22, 0.96), rgba(16, 36, 36, 0.95));
+      border-top: 2.5px solid #f4cf72;
+      border-bottom: 2.5px solid #f4cf72;
+      color: #fef0c7;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 10px 22px;
+      width: min(390px, 94vw);
+      text-align: center;
+      box-shadow: 0 0 36px rgba(244, 207, 114, 0.65);
+      animation: fxBannerIn 1.5s ease-out forwards;
+    }
+    @keyframes fxBannerIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -68%) scale(0.95); }
+    }
+
+    /* 阵台入场 + 阶段 1B 被拿起悬空展示 + 阶段 2 挤压拉伸 + 阶段 6 放下/滑出 */
+    .arena-card {
+      width: 68px;
+      height: 104px;
+      margin-left: 0 !important;
+      transition: transform calc(0.28s * var(--anim-scale, 1)) cubic-bezier(0.18, 1.38, 0.36, 1), opacity calc(0.24s * var(--anim-scale, 1)), box-shadow calc(0.26s * var(--anim-scale, 1));
+    }
+    .arena-card.fly-in {
+      animation: arenaFlyIn calc(0.46s * var(--anim-scale, 1)) cubic-bezier(0.18, 1.28, 0.36, 1) both;
+      animation-delay: calc(var(--arena-i, 0) * 85ms * var(--anim-scale, 1));
+    }
+    .arena-card.picked-up {
+      transform: translateY(-24px) scale(1.07) rotate(var(--arena-rot, 0deg));
+      box-shadow: inset 0 0 0 2px #fff8e6, inset 0 0 0 3px #f6cf6e, 0 26px 24px rgba(10, 22, 22, 0.62), 0 0 20px rgba(246, 207, 110, 0.92);
+      z-index: 8;
+    }
+    .arena-card.kicker-rest {
+      transform: translateY(8px) scale(0.9) rotate(var(--arena-rot, 0deg));
+      opacity: 0.45;
+      filter: grayscale(0.4);
+    }
+    .arena-card.put-down {
+      transform: translateY(0) scale(1) rotate(var(--arena-rot, 0deg));
+    }
+    .arena-card.slide-out { animation: arenaSlideOut calc(0.32s * var(--anim-scale, 1)) ease-in forwards; }
+    @keyframes arenaFlyIn {
+      0% { opacity: 0; transform: perspective(600px) translateY(68px) scale(0.8) rotateY(84deg) rotate(-8deg); }
+      58% { opacity: 1; transform: perspective(600px) translateY(-10px) scale(1.05) rotateY(-6deg) rotate(calc(var(--arena-rot, 0deg) + 2deg)); }
+      100% { opacity: 1; transform: perspective(600px) translateY(0px) scale(1) rotateY(0deg) rotate(var(--arena-rot, 0deg)); }
+    }
+    @keyframes arenaSlideOut {
+      0% { opacity: 1; transform: translateX(0) rotate(var(--arena-rot, 0deg)); }
+      100% { opacity: 0; transform: translateX(120px) rotate(12deg) scale(0.85); }
+    }
+    .card-punch {
+      animation: cardSquashStretch calc(0.46s * var(--anim-scale, 1)) cubic-bezier(0.2, 1.4, 0.36, 1) !important;
+      z-index: 16;
+    }
+    @keyframes cardSquashStretch {
+      0% { transform: translateY(-24px) scale(1.07) rotate(var(--arena-rot, 0deg)); }
+      22% { transform: translateY(-18px) scaleX(1.2) scaleY(0.84) rotate(-4deg); filter: brightness(1.22); }
+      52% { transform: translateY(-42px) scaleX(0.94) scaleY(1.2) rotate(3deg); filter: brightness(1.38); }
+      78% { transform: translateY(-28px) scaleX(1.1) scaleY(1.02) rotate(-1deg); }
+      100% { transform: translateY(-24px) scale(1.07) rotate(var(--arena-rot, 0deg)); }
+    }
+    .joker-wiggle {
+      animation: jokerWiggle calc(0.44s * var(--anim-scale, 1)) cubic-bezier(0.22, 1.4, 0.36, 1) !important;
+      border-color: #fde047 !important;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.95) !important;
+      z-index: 20;
+    }
+    @keyframes jokerWiggle {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: translateY(-7px) scale(1.16) rotate(-7deg); filter: brightness(1.28); }
+      55% { transform: translateY(-4px) scale(1.12) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .card-shatter { animation: cardShatter 0.34s ease-out forwards !important; }
+    @keyframes cardShatter {
+      0% { transform: scale(1.12); filter: brightness(1.8); opacity: 1; }
+      100% { transform: scale(0.3) rotate(22deg); opacity: 0; }
+    }
+    .num-punch { animation: numPunch 0.24s cubic-bezier(0.18, 1.45, 0.36, 1); }
+    @keyframes numPunch { 0% { transform: scale(1); } 45% { transform: scale(1.28); filter: brightness(1.3); } 100% { transform: scale(1); } }
+    .clash-left { animation: clashLeft 0.28s cubic-bezier(0.6, -0.3, 0.2, 1.4); }
+    .clash-right { animation: clashRight 0.28s cubic-bezier(0.6, -0.3, 0.2, 1.4); }
+    @keyframes clashLeft { 0% { transform: translateX(0) scale(1); } 55% { transform: translateX(18px) scale(1.24); } 100% { transform: translateX(0) scale(1); } }
+    @keyframes clashRight { 0% { transform: translateX(0) scale(1); } 55% { transform: translateX(-18px) scale(1.24); } 100% { transform: translateX(0) scale(1); } }
+
+    #app.shake-sm { animation: shakeSm 0.2s linear; }
+    #app.shake-md { animation: shakeMd 0.28s linear; }
+    #app.shake-lg { animation: shakeLg 0.42s linear; }
+    @keyframes shakeSm { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-3px,2px); } 50% { transform: translate(3px,-2px); } 75% { transform: translate(-2px,-1px); } }
+    @keyframes shakeMd { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-5px,3px); } 40% { transform: translate(5px,-3px); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(3px,2px); } }
+    @keyframes shakeLg { 0%,100% { transform: translate(0,0); } 15% { transform: translate(-8px,5px); } 35% { transform: translate(8px,-6px); } 55% { transform: translate(-6px,-4px); } 75% { transform: translate(5px,4px); } }
+
+    .spirit-card.deal-in {
+      animation: dealFanIn calc(0.32s * var(--anim-scale, 1)) cubic-bezier(0.2, 1.25, 0.36, 1) both;
+      animation-delay: calc(var(--deal-i, 0) * 45ms * var(--anim-scale, 1));
+    }
+    @keyframes dealFanIn {
+      0% { opacity: 0; transform: translateX(-36px) translateY(36px) rotate(-12deg) scale(0.8); }
+      100% { opacity: 1; transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) scale(1); }
+    }
+    .spirit-card.discard-out { animation: discardOut calc(0.22s * var(--anim-scale, 1)) ease-in forwards !important; }
+    @keyframes discardOut { 0% { opacity: 1; } 100% { opacity: 0; transform: translateX(95px) translateY(-30px) rotate(16deg) scale(0.78); } }
+    .shop-flip-in { animation: shopFlipIn 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) both; animation-delay: calc(var(--shop-i, 0) * 45ms); }
+    @keyframes shopFlipIn { 0% { opacity: 0; transform: perspective(600px) rotateY(-78deg) scale(0.9); } 100% { opacity: 1; transform: perspective(600px) rotateY(0) scale(1); } }
+    .pack-tearing { animation: packTear 0.3s ease-in-out forwards !important; }
+    @keyframes packTear { 0% { transform: scale(1); } 45% { transform: scale(1.1) rotate(4deg); filter: brightness(1.4); } 100% { transform: scale(1.28); opacity: 0; } }
+    .booster-reveal { animation: boosterPop 0.36s cubic-bezier(0.18, 1.35, 0.36, 1) both; animation-delay: calc(var(--opt-i, 0) * 65ms); }
+    @keyframes boosterPop { 0% { opacity: 0; transform: translateY(28px) scale(0.8); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fx-float-layer"></div>
+  <div id="fx-win-flash"></div>
+
+  <script type="module">
+    import { XianxiaAudio } from "./audio-synth.js";
+    import {
+      ARTIFACT_MAP,
+      ARTIFACTS,
+      BOOSTER_PACK_MAP,
+      BOSS_MAP,
+      buyShopItem,
+      buyShopVoucher,
+      CONSUMABLE_MAP,
+      createEmptyMetaProfile,
+      createNewRun,
+      DAO_FRUIT_MAP,
+      discardCards,
+      enterEndlessMode,
+      evaluateDaoHand,
+      formatDaoMult,
+      formatDaoScore,
+      getCodexSummary,
+      getEffectiveArtifactLimit,
+      getHandStatsAtLevel,
+      HAND_DEFINITIONS,
+      leaveShop,
+      openShopBooster,
+      pickBoosterOption,
+      playHand,
+      RANK_META,
+      REALM_NAMES,
+      recordRunCompletion,
+      reorderArtifacts,
+      reorderHand,
+      rerollShop,
+      SECT_MAP,
+      SECTS,
+      selectBreakthroughFruit,
+      sellArtifact,
+      SKIP_TAG_MAP,
+      skipBoosterPack,
+      skipCurrentBlind,
+      STAKE_MAP,
+      STAKES,
+      startCurrentBlind,
+      SUIT_META,
+      syncDiscoveryFromRun,
+      useConsumable,
+      VOUCHER_MAP
+    } from "./core/index.js";
+
+    const SAVE_KEY = "fangu_dengxian_web_m4_v2";
+    const META_KEY = "fangu_dengxian_meta_v1";
+    const TUT_KEY = "fangu_dengxian_tut_seen_v1";
+    const SPEED_KEY = "fangu_dengxian_anim_speed_v2";
+    const OPEN_STAGE_COUNT = 1; // 默认先只开放第 1 关（炼气期）
+
+    const app = document.getElementById("app");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxFloatLayer = document.getElementById("fx-float-layer");
+    const fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
+
+    let state = null;
+    let selectedStake = 1;
+    let customSeed = "";
+    let showCodex = false;
+    let showGuide = false;
+    let showMoreDrawer = false;
+    let guideTab = "tutorial";
+    let tutorialStep = 0;
+    let recordedEndForSeed = "";
+    let selectedCardIds = [];
+    let selectedArtIdx = -1;
+
+    // 校对后的五档倍速：原 0.5× = 新默认 1×
+    const SPEED_CYCLE = [1, 2, 4, 0, 0.5];
+    let animSpeed = (() => {
+      const raw = localStorage.getItem(SPEED_KEY);
+      if (raw === null) return 1;
+      const saved = Number(raw);
+      return SPEED_CYCLE.includes(saved) ? saved : 1;
+    })();
+    function syncAnimScale() {
+      const cssScale = animSpeed === 0 ? 0.12 : Math.min(2.2, 1 / animSpeed);
+      document.documentElement.style.setProperty("--anim-scale", cssScale.toFixed(2));
+    }
+    syncAnimScale();
+    function speedLabel(spd) { return spd === 0 ? "⚡跳过" : `⚡${spd}×`; }
+    function scaleMs(ms) { return animSpeed === 0 ? 0 : Math.max(36, Math.round((ms * 2.0) / animSpeed)); }
+
+    let scoringCtx = null;
+    let isAnimating = false;
+    let fastForward = false;
+    let newDealtCardIds = new Set();
+    let justRerolled = false;
+    let justOpenedBooster = false;
+    let flameActive = false;
+    let logs = ["欢迎踏入《凡骨登仙》工笔重彩竖屏版！牌面左上角 2→14祖 即大小顺序，点「💡推荐」可边玩边学！"];
+    let lastEventsText = "选牌后点「出招结算」，灵牌将飞入八卦阵台被拿起逐张结算";
+
+    /* ===== 工笔重彩真实原画映射 ===== */
+    const IMMORTAL_PORTRAITS = {
+      14: "./assets/raw/gongbi-card-14-water.jpg",
+      13: "./assets/raw/gongbi-card-13-fire.jpg",
+      12: "./assets/raw/gongbi-card-12-wood.jpg",
+      11: "./assets/raw/gongbi-card-11-metal.jpg"
+    };
+    const SUIT_SPRITE_POS = {
+      water: "0% 0%",
+      wood: "33.33% 0%",
+      fire: "66.66% 0%",
+      metal: "100% 0%"
+    };
+    const SUIT_GONGBI_COLOR = {
+      water: "#1e5b88",
+      wood: "#1f6f58",
+      fire: "#a82c22",
+      metal: "#9e6b1b"
+    };
+    function artifactSpritePos(defId) {
+      let h = 0;
+      for (let i = 0; i < defId.length; i++) h = (h * 31 + defId.charCodeAt(i)) >>> 0;
+      const cols = ["0% 100%", "33.33% 100%", "66.66% 100%", "100% 100%"];
+      return cols[h % 4];
+    }
+
+    const HAND_PLAIN = {
+      high_card: { alias: "高牌", rule: "单张最大灵牌计分" },
+      pair: { alias: "对子", rule: "2 张相同数字（如 两张 8）" },
+      two_pair: { alias: "两对", rule: "2 组不同数字的对子" },
+      three_kind: { alias: "三条", rule: "3 张相同数字（如 三张 11散）" },
+      straight: { alias: "顺子", rule: "5 张连续数字（如 8-9-10-11散-12真，或 14祖-2-3-4-5）" },
+      flush: { alias: "同花", rule: "5 张相同灵根颜色（如 5张赤火）" },
+      full_house: { alias: "葫芦", rule: "3 张同数字 + 2 张同数字" },
+      four_kind: { alias: "四条", rule: "4 张相同数字" },
+      straight_flush: { alias: "同花顺", rule: "同灵根色 + 5 张连续数字" },
+      five_kind: { alias: "五条(隐藏)", rule: "5 张相同数字（靠炼牌达成）" },
+      flush_house: { alias: "同花葫芦(隐藏)", rule: "同灵根色的葫芦" },
+      flush_five: { alias: "同花五条(隐藏)", rule: "同灵根色的 5 张相同数字" }
+    };
+    const ENH_NAMES = { none: "", jade: "灵玉", cinnabar: "朱砂", chaos: "混沌", glass: "琉璃", iron: "玄铁", stone: "镇山石", gold: "聚宝", lucky: "气运" };
+    const EDITION_NAMES = { base: "", golden_glow: "金光", cyan_lotus: "青莲", purple_qi: "紫气", void: "虚空" };
+    const SEAL_NAMES = { none: "", spirit_stone: "灵石", retrigger: "重霄", manual: "悟道", talisman: "画符" };
+
+    function rankBadgeText(rank) { return rank <= 10 ? String(rank) : `${rank}${RANK_META[rank].short}`; }
+    function suitColor(card) { return card.enhancement === "chaos" ? "#7c3aed" : (SUIT_GONGBI_COLOR[card.suit] || "#1e5b88"); }
+
+    function waitSkippable(ms) {
+      if (fastForward || animSpeed === 0 || ms <= 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        const start = performance.now();
+        const check = () => {
+          if (fastForward || animSpeed === 0 || performance.now() - start >= ms) resolve();
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
+    }
+
+    /* ===== Canvas 2D 粒子引擎（渡劫仙火 + 相生光桥 + 贝塞尔拖尾追踪 + 琉璃碎裂 + 破境金芒） ===== */
+    const particles = [];
+    const homingParticles = [];
+    function resizeFxCanvas() {
+      if (!fxCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = Math.floor(window.innerWidth * dpr);
+      fxCanvas.height = Math.floor(window.innerHeight * dpr);
+      if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeFxCanvas();
+    window.addEventListener("resize", resizeFxCanvas);
+
+    function spawnBurst(x, y, colors, count = 14, speed = 4.2) {
+      const palette = Array.isArray(colors) ? colors : [colors];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+        const spd = speed * (0.45 + Math.random() * 0.85);
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          size: 4 + Math.floor(Math.random() * 4),
+          color: palette[i % palette.length],
+          life: 1,
+          decay: 0.025 + Math.random() * 0.02,
+          gravity: 0.14
+        });
+      }
+    }
+    function spawnHomingTrail(fromRect, targetEl, colors, count = 10) {
+      if (!fromRect || !targetEl) return;
+      const toRect = targetEl.getBoundingClientRect();
+      const palette = Array.isArray(colors) ? colors : [colors];
+      const sx = fromRect.left + fromRect.width / 2;
+      const sy = fromRect.top + fromRect.height / 2;
+      const tx = toRect.left + toRect.width / 2;
+      const ty = toRect.top + toRect.height / 2;
+      for (let i = 0; i < count; i++) {
+        const cx = (sx + tx) / 2 + (Math.random() - 0.5) * 120;
+        const cy = Math.min(sy, ty) - 35 - Math.random() * 80;
+        homingParticles.push({
+          sx: sx + (Math.random() - 0.5) * 20,
+          sy: sy + (Math.random() - 0.5) * 20,
+          cx, cy,
+          tx: tx + (Math.random() - 0.5) * 12,
+          ty: ty + (Math.random() - 0.5) * 8,
+          t: -i * 0.035,
+          speed: 0.055 + Math.random() * 0.025,
+          size: 5 + Math.floor(Math.random() * 3),
+          color: palette[i % palette.length],
+          trail: []
+        });
+      }
+    }
+    function spawnSynergyBeam(rectA, rectB, color = "#1f6f58") {
+      if (!rectA || !rectB) return;
+      const x1 = rectA.left + rectA.width / 2, y1 = rectA.top + rectA.height / 2;
+      const x2 = rectB.left + rectB.width / 2, y2 = rectB.top + rectB.height / 2;
+      for (let i = 0; i < 14; i++) {
+        const t = i / 13;
+        particles.push({
+          x: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 5,
+          y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 5,
+          vx: (x2 - x1) * 0.024, vy: (y2 - y1) * 0.024 - 0.6,
+          size: 5, color: i % 3 === 0 ? "#fde047" : color, life: 1, decay: 0.034, gravity: 0.02
+        });
+      }
+    }
+    function spawnShatter(rect) {
+      if (!rect) return;
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ["#e0f2fe", "#7dd3fc", "#ffffff", "#38bdf8"], 22, 5.6);
+    }
+    function spawnBreakthroughRain() {
+      const w = window.innerWidth;
+      for (let i = 0; i < 44; i++) {
+        particles.push({
+          x: w * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.22 + (Math.random() - 0.5) * 30,
+          vx: (Math.random() - 0.5) * 4.8,
+          vy: -2.2 - Math.random() * 4.2,
+          size: 5 + Math.floor(Math.random() * 4),
+          color: ["#fde047", "#f59e0b", "#38bdf8", "#fef08a"][i % 4],
+          life: 1, decay: 0.016 + Math.random() * 0.012, gravity: 0.12
+        });
+      }
+    }
+
+    (function fxLoop() {
+      if (fxCtx && fxCanvas) {
+        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        if (flameActive) {
+          const box = document.getElementById("hand-preview-box");
+          if (box) {
+            const r = box.getBoundingClientRect();
+            for (let k = 0; k < 3; k++) {
+              const isLeft = Math.random() < 0.48;
+              particles.push({
+                x: r.left + Math.random() * r.width,
+                y: r.top + (Math.random() < 0.72 ? 3 : r.height - 4),
+                vx: (Math.random() - 0.5) * 1.0,
+                vy: -(1.7 + Math.random() * 2.4),
+                size: 4 + Math.floor(Math.random() * 4),
+                color: isLeft ? (Math.random() < 0.5 ? "#38bdf8" : "#7dd3fc") : (Math.random() < 0.5 ? "#f97316" : "#fde047"),
+                life: 1, decay: 0.036 + Math.random() * 0.02, gravity: -0.04
+              });
+            }
+          }
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.life -= p.decay;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+        for (let i = homingParticles.length - 1; i >= 0; i--) {
+          const h = homingParticles[i];
+          h.t += h.speed;
+          if (h.t < 0) continue;
+          if (h.t >= 1) { spawnBurst(h.tx, h.ty, [h.color, "#fef08a"], 4, 2.2); homingParticles.splice(i, 1); continue; }
+          const u = 1 - h.t;
+          const x = u * u * h.sx + 2 * u * h.t * h.cx + h.t * h.t * h.tx;
+          const y = u * u * h.sy + 2 * u * h.t * h.cy + h.t * h.t * h.ty;
+          h.trail.push({ x, y });
+          if (h.trail.length > 7) h.trail.shift();
+          for (let j = 0; j < h.trail.length; j++) {
+            const pt = h.trail[j], ratio = (j + 1) / h.trail.length;
+            fxCtx.globalAlpha = ratio * 0.72;
+            fxCtx.fillStyle = h.color;
+            const sz = Math.max(2, Math.round(h.size * ratio));
+            fxCtx.fillRect(Math.round(pt.x - sz / 2), Math.round(pt.y - sz / 2), sz, sz);
+          }
+        }
+        fxCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(fxLoop);
+    })();
+
+    function animateNumberRoll(el, fromVal, toVal, durationMs, isMult = false) {
+      if (!el) return;
+      const fmt = isMult ? formatDaoMult : formatDaoScore;
+      if (fastForward || animSpeed === 0 || durationMs <= 24 || !Number.isFinite(fromVal) || !Number.isFinite(toVal) || fromVal === toVal) {
+        el.textContent = fmt(toVal); return;
+      }
+      const start = performance.now();
+      const step = (now) => {
+        const t = fastForward ? 1 : Math.min(1, (now - start) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = fromVal + (toVal - fromVal) * eased;
+        el.textContent = fmt(isMult ? Number(cur.toFixed(2)) : Math.round(cur));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function spawnPopup(x, y, text, variant = "qi") {
+      if (!fxFloatLayer) return;
+      const el = document.createElement("div");
+      el.className = `fx-popup ${variant}`;
+      el.textContent = text;
+      el.style.left = `${Math.round(x)}px`;
+      el.style.top = `${Math.round(y)}px`;
+      fxFloatLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+    function spawnPopupOnEl(el, text, variant = "qi", yOffset = -8) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      spawnPopup(r.left + r.width / 2, r.top + r.height * 0.3 + yOffset, text, variant);
+    }
+    function spawnEquation(x, y, qiVal, multVal, totalVal) {
+      if (!fxFloatLayer) return;
+      const el = document.createElement("div");
+      el.className = "fx-equation";
+      el.id = "fx-equation-pop";
+      el.style.left = `${Math.round(x)}px`;
+      el.style.top = `${Math.round(y)}px`;
+      el.innerHTML = `<span class="eq-qi">${formatDaoScore(qiVal)}</span><span>×</span><span class="eq-mult">${formatDaoMult(multVal)}</span><span>=</span><span class="eq-tot">${formatDaoScore(totalVal)}</span>`;
+      fxFloatLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+    function spawnBanner(text) {
+      if (!fxFloatLayer) return;
+      const el = document.createElement("div");
+      el.className = "fx-banner";
+      el.textContent = text;
+      fxFloatLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1550);
+    }
+    function triggerShake(level = "sm") {
+      app.classList.remove("shake-sm", "shake-md", "shake-lg");
+      void app.offsetWidth;
+      app.classList.add(`shake-${level}`);
+      setTimeout(() => app.classList.remove(`shake-${level}`), 440);
+    }
+    function triggerCrtSurge() {
+      document.body.classList.add("crt-surge");
+      app.classList.add("bg-pulse");
+      setTimeout(() => { document.body.classList.remove("crt-surge"); app.classList.remove("bg-pulse"); }, 420);
+    }
+    function triggerBlindWinFlash() {
+      const fl = document.getElementById("fx-win-flash");
+      if (!fl) return;
+      fl.classList.remove("active"); void fl.offsetWidth; fl.classList.add("active");
+      setTimeout(() => fl.classList.remove("active"), 580);
+    }
+    function pulseClass(el, cls, ms = 380) {
+      if (!el) return;
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), ms);
+    }
+
+    const audio = new XianxiaAudio();
+    let soundMuted = false;
+    function syncBgm() {
+      if (!state) { audio.setBgmMode("table"); return; }
+      if (state.phase === "shop") audio.setBgmMode("shop");
+      else if (state.phase === "player_turn" && state.blindIndex === 2) audio.setBgmMode("boss");
+      else audio.setBgmMode("table");
+    }
+
+    function loadProfile() {
+      try { const raw = localStorage.getItem(META_KEY); if (raw) return JSON.parse(raw); } catch {}
+      return createEmptyMetaProfile();
+    }
+    let profile = loadProfile();
+    function saveProfile() { try { localStorage.setItem(META_KEY, JSON.stringify(profile)); } catch {} }
+    function addLog(msg) { logs.unshift(msg); logs = logs.slice(0, 14); }
+    function save() { if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+    function load() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.phase && parsed.phase !== "victory" && parsed.phase !== "defeat") {
+            state = parsed;
+            addLog("已从上次渡劫存档恢复。");
+          }
+        }
+      } catch {}
+    }
+
+    /* ===== 智能推荐出牌（纯计分牌 + 自动排布最优五行相生） ===== */
+    function recommendBestHand() {
+      if (!state || state.phase !== "player_turn" || state.hand.length === 0 || isAnimating) return;
+      const mustFive = state.blindIndex === 2 && state.activeBossId === "boss_five_only" && !state.bossDisabled;
+      const blocked = state.blindIndex === 2 && state.activeBossId === "boss_no_repeat" && !state.bossDisabled ? state.playedHandTypesThisRound : [];
+      const hand = state.hand;
+      const n = hand.length;
+      const rankWeight = { flush_five: 2200, flush_house: 1900, five_kind: 1600, straight_flush: 1350, four_kind: 850, full_house: 520, flush: 420, straight: 380, three_kind: 240, two_pair: 140, pair: 80, high_card: 20 };
+      const optSynergy = (cards) => {
+        if (cards.length <= 2) return cards;
+        const rem = [...cards], ord = [rem.shift()];
+        while (rem.length) {
+          const last = ord[ord.length - 1];
+          const idx = rem.findIndex((c) => c.enhancement === "chaos" || last.enhancement === "chaos" || SUIT_META[last.suit].generates === c.suit);
+          ord.push(idx !== -1 ? rem.splice(idx, 1)[0] : rem.shift());
+        }
+        return ord;
+      };
+      let best = null;
+      for (let mask = 1; mask < (1 << n); mask++) {
+        const sub = [];
+        for (let i = 0; i < n; i++) if ((mask >> i) & 1) sub.push(hand[i]);
+        if (sub.length > 5 || (mustFive && sub.length !== 5)) continue;
+        const arranged = optSynergy(sub);
+        const ev = evaluateDaoHand(arranged);
+        if (blocked.includes(ev.handType)) continue;
+        const scoreSet = new Set(ev.scoringCardIds);
+        const scoringRankSum = arranged.reduce((a, c) => a + (scoreSet.has(c.id) && !c.debuffed ? c.rank : 0), 0);
+        const nonScoringCount = arranged.length - scoreSet.size;
+        const score = (rankWeight[ev.handType] || 10) + ev.synergyLinks * 45 + (ev.isFiveElementResonance ? 140 : 0) + scoringRankSum - (mustFive ? 0 : nonScoringCount * 25);
+        if (!best || score > best.score) best = { score, arranged, ev };
+      }
+      if (!best) return;
+      const chosenIds = new Set(best.arranged.map((c) => c.id));
+      const rest = state.hand.filter((c) => !chosenIds.has(c.id));
+      state.hand = [...best.arranged, ...rest];
+      selectedCardIds = best.arranged.map((c) => c.id);
+      const hDef = HAND_DEFINITIONS[best.ev.handType];
+      const alias = HAND_PLAIN[best.ev.handType]?.alias || "";
+      lastEventsText = `💡 已选推荐牌型：${hDef.name}（${alias}）${best.ev.synergyLinks > 0 ? ` + 相生${best.ev.synergyLinks}段` : ""}，点「出招结算」！`;
+      addLog(lastEventsText);
+      audio.playSynergyChime();
+      render();
+    }
+
+    /* ===== 工笔灵牌 HTML 渲染（11–14 用真实工笔仙官立绘，2–10 用真实工笔四灵根古器纹章） ===== */
+    function renderSpiritCardHtml(c, opts = {}) {
+      const { isSel = false, isScoring = false, isKicker = false, isArena = false, idx = 0, total = 8, dealIn = false, dealOrder = 0, rotDeg = 0 } = opts;
+      const rMeta = RANK_META[c.rank];
+      const sMeta = SUIT_META[c.suit];
+      const col = suitColor(c);
+      const qiVal = c.enhancement === "stone" ? 50 : rMeta.baseQi + (c.bonusQi || 0);
+      const dataAttr = isArena ? `data-arena-card="${c.id}"` : `data-card-id="${c.id}"`;
+
+      let fanStyle = "";
+      if (!isArena) {
+        const offset = idx - (total - 1) / 2;
+        const fanRot = offset * (total > 8 ? 2.0 : 2.4);
+        const fanY = Math.abs(offset) * (total > 8 ? 1.8 : 2.2);
+        const overlap = total <= 5 ? -4 : total === 6 ? -10 : total === 7 ? -18 : total === 8 ? -24 : -30;
+        fanStyle = `--fan-rot:${fanRot.toFixed(1)}deg;--fan-y:${fanY.toFixed(1)}px;--fan-overlap:${overlap}px;z-index:${idx + 1};`;
+      } else {
+        fanStyle = `--arena-i:${idx};--arena-rot:${rotDeg.toFixed(1)}deg;`;
+      }
+      const dealStyle = dealIn ? `--deal-i:${dealOrder};` : "";
+
+      if (c.faceDown && !isArena) {
+        return `<div class="spirit-card facedown ${isSel ? "selected" : ""} ${dealIn ? "deal-in" : ""}" style="${fanStyle}${dealStyle}" ${dataAttr}>
+          <div style="font-size:15px;font-weight:900;text-align:center;">心魔<br/>覆面</div>
+        </div>`;
+      }
+
+      const portraitUrl = c.enhancement !== "stone" ? IMMORTAL_PORTRAITS[c.rank] : null;
+      const enhCls = c.enhancement !== "none" ? `enh-${c.enhancement}` : "";
+      const edCls = c.edition !== "base" ? `ed-${c.edition}` : "";
+      const extraCls = isArena
+        ? "arena-card fly-in"
+        : `${isSel ? "selected" : ""} ${isKicker ? "kicker-dim" : ""} ${dealIn ? "deal-in" : ""}`;
+      const footTag = [ENH_NAMES[c.enhancement], EDITION_NAMES[c.edition], c.debuffed ? "封禁" : ""].filter(Boolean).join("·");
+      const footText = footTag || (c.enhancement === "stone" ? "镇山石" : `${c.enhancement === "chaos" ? "混沌" : sMeta.name}·${rMeta.short === String(c.rank) ? rMeta.title.slice(0, 2) : rMeta.title}`);
+
+      return `
+        <div class="spirit-card ${extraCls} ${enhCls} ${edCls} ${c.debuffed ? "debuffed" : ""}" style="--suit-col:${col};${fanStyle}${dealStyle}" ${dataAttr}>
+          <div class="card-inner-clip">
+            ${portraitUrl ? `<div class="card-portrait-bg" style="background-image:url('${portraitUrl}')"></div>` : ""}
+            <div class="card-top-hud">
+              <span class="rank-tag">${rankBadgeText(c.rank)}</span>
+              <span class="qi-tag">+${qiVal}</span>
+            </div>
+            ${!portraitUrl ? `
+              <div class="card-emblem-box">
+                <div class="card-emblem-sprite" style="background-position:${SUIT_SPRITE_POS[c.suit] || "0% 0%"}"></div>
+              </div>
+            ` : `<div style="flex:1"></div>`}
+            <div class="card-foot">${footText}</div>
+          </div>
+          ${c.seal !== "none" ? `<div class="seal-wax">${SEAL_NAMES[c.seal]}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function animateScoreRoll(fromVal, toVal, targetVal, durationMs) {
+      return new Promise((resolve) => {
+        const curEl = document.getElementById("score-cur-num");
+        const barEl = document.getElementById("score-bar-fill");
+        if (!curEl || !barEl || fastForward || animSpeed === 0 || durationMs <= 30 || !Number.isFinite(toVal)) {
+          if (curEl) curEl.textContent = formatDaoScore(toVal);
+          if (barEl) barEl.style.width = `${Math.min(100, Math.round((toVal / Math.max(1, targetVal)) * 100))}%`;
+          resolve(); return;
+        }
+        const start = performance.now();
+        let lastTick = 0;
+        const step = (now) => {
+          const t = fastForward ? 1 : Math.min(1, (now - start) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+          curEl.textContent = formatDaoScore(cur);
+          barEl.style.width = `${Math.min(100, Math.round((cur / Math.max(1, targetVal)) * 100))}%`;
+          if (now - lastTick > 75 && t < 0.95) { audio.playCountTick(Math.floor(t * 10)); lastTick = now; }
+          if (t < 1) requestAnimationFrame(step); else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function resolveEventAnchor(ev) {
+      if (!ev.sourceId) return { el: null, isArt: false };
+      if (ev.step === "artifact_trigger") {
+        const artEl = document.querySelector(`[data-art-id="${ev.sourceId}"]`);
+        if (artEl) return { el: artEl, isArt: true };
+      }
+      if (ev.step === "held_card") {
+        const heldEl = document.querySelector(`[data-card-id="${ev.sourceId}"]`);
+        if (heldEl) return { el: heldEl, isArt: false };
+        const artEl = document.querySelector(`[data-art-id="${ev.sourceId}"]`);
+        if (artEl) return { el: artEl, isArt: true };
+      }
+      const arenaEl = document.querySelector(`[data-arena-card="${ev.sourceId}"]`);
+      if (arenaEl) return { el: arenaEl, isArt: false };
+      const artFallback = document.querySelector(`[data-art-id="${ev.sourceId}"]`);
+      if (artFallback) return { el: artFallback, isArt: true };
+      return { el: document.querySelector(`[data-card-id="${ev.sourceId}"]`), isArt: false };
+    }
+
+    /* ===== ADR-0003 v2 官方 6 阶段阻塞结算导演 ===== */
+    async function runScoringSequence(ctx) {
+      const { res, preRoundScore, targetScore } = ctx;
+      const relevant = res.events.filter((e) => e.step !== "hand_identified" && e.step !== "final_score");
+      let comboStep = 0;
+      const seenCardTriggers = new Map();
+
+      // 阶段 1A：出牌入场（3D 翻牌 + 微旋转 + 逐张升调 + 粒子）
+      const arenaTitleEl = document.getElementById("arena-stage-title");
+      const enteredCards = Array.from(document.querySelectorAll("#scoring-arena [data-arena-card]"));
+      if (animSpeed > 0 && !fastForward) {
+        if (arenaTitleEl) arenaTitleEl.textContent = `✦ 出牌入阵 · ${HAND_DEFINITIONS[ctx.handType].name}（${HAND_PLAIN[ctx.handType]?.alias || ""}）`;
+        for (let k = 0; k < enteredCards.length; k++) {
+          audio.playCardEnterNote(k);
+          const r = enteredCards[k].getBoundingClientRect();
+          spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ["#38bdf8", "#fde047", "#ffffff"], 7, 2.8);
+          await waitSkippable(scaleMs(65));
+        }
+        await waitSkippable(scaleMs(200));
+      }
+
+      // 阶段 1B：结算牌「被拿起」悬空展示
+      enteredCards.forEach((el) => el.classList.remove("fly-in"));
+      void app.offsetWidth;
+      enteredCards.forEach((el) => {
+        const cid = el.getAttribute("data-arena-card");
+        el.classList.add(ctx.scoringIdSet.has(cid) ? "picked-up" : "kicker-rest");
+      });
+      if (animSpeed > 0 && !fastForward) {
+        audio.playCardSelect(true);
+        if (arenaTitleEl) arenaTitleEl.textContent = `✋ 已拿起 ${ctx.scoringIdSet.size} 张计分灵牌 · 准备逐张结算`;
+        const arenaBox = document.getElementById("scoring-arena");
+        if (arenaBox) {
+          const r = arenaBox.getBoundingClientRect();
+          const hName = `${HAND_DEFINITIONS[ctx.handType].name}（${HAND_PLAIN[ctx.handType]?.alias || ""}）`;
+          spawnPopup(r.left + r.width / 2, r.top + 8, `${hName} · ${formatDaoScore(ctx.liveQi)} × ${formatDaoMult(ctx.liveMult)}`, "gold");
+        }
+        await waitSkippable(scaleMs(360));
+      }
+
+      // 阶段 2 / 3 / 4：官方阻塞队列结算
+      for (let i = 0; i < relevant.length; i++) {
+        if (animSpeed === 0 || fastForward) {
+          ctx.liveQi = res.finalQi; ctx.liveMult = res.finalMult;
+          const qEl = document.getElementById("live-qi-val"), mEl = document.getElementById("live-mult-val");
+          if (qEl) qEl.textContent = formatDaoScore(ctx.liveQi);
+          if (mEl) mEl.textContent = formatDaoMult(ctx.liveMult);
+          break;
+        }
+        const ev = relevant[i];
+        const dynDelay = Math.max(95, Math.round(scaleMs(380) * Math.pow(0.93, Math.min(i, 12))));
+        const prevQi = ctx.liveQi, prevMult = ctx.liveMult;
+        ctx.liveQi = ev.currentQi; ctx.liveMult = ev.currentMult;
+        const qiValEl = document.getElementById("live-qi-val"), multValEl = document.getElementById("live-mult-val");
+        const qiPill = document.getElementById("pill-qi-box"), multPill = document.getElementById("pill-mult-box");
+        const rollMs = Math.min(220, Math.round(dynDelay * 0.72));
+        if (ctx.liveQi !== prevQi) { animateNumberRoll(qiValEl, prevQi, ctx.liveQi, rollMs, false); pulseClass(qiPill, "num-punch", 260); }
+        if (ctx.liveMult !== prevMult) { animateNumberRoll(multValEl, prevMult, ctx.liveMult, rollMs, true); pulseClass(multPill, "num-punch", 260); }
+        if (arenaTitleEl) arenaTitleEl.textContent = ev.label;
+
+        // 渡劫仙火触发
+        if (!ctx.flameLit && Math.floor(ctx.liveQi * ctx.liveMult) + preRoundScore >= targetScore) {
+          ctx.flameLit = true; flameActive = true;
+          const pb = document.getElementById("hand-preview-box"); if (pb) pb.classList.add("on-fire");
+          const sh = document.getElementById("syn-hint-text"); if (sh) sh.textContent = "🔥 渡劫仙火已燃！本招稳破劫数！";
+          audio.playFlameWhoosh(); triggerShake("sm");
+        }
+
+        const popTexts = [];
+        if (ev.xMult && ev.xMult !== 1) popTexts.push({ text: `×${formatDaoMult(ev.xMult)} 悟道`, cls: "xmult" });
+        if (ev.deltaMult) popTexts.push({ text: `${ev.deltaMult > 0 ? "+" : ""}${formatDaoMult(ev.deltaMult)} 悟道`, cls: "mult" });
+        if (ev.deltaQi) popTexts.push({ text: `+${formatDaoScore(ev.deltaQi)} 灵力`, cls: ev.step === "element_synergy" ? "syn" : "qi" });
+        if (ev.deltaStones) popTexts.push({ text: `${ev.deltaStones > 0 ? "+" : ""}${ev.deltaStones} 灵石`, cls: "gold" });
+
+        if (ev.step === "element_synergy") {
+          const arenaCards = Array.from(document.querySelectorAll("#scoring-arena [data-arena-card]"));
+          for (let k = 0; k < arenaCards.length - 1; k++) {
+            const cA = ctx.playedCards[k], cB = ctx.playedCards[k + 1];
+            if (cA && cB && (cA.enhancement === "chaos" || cB.enhancement === "chaos" || SUIT_META[cA.suit].generates === cB.suit)) {
+              spawnSynergyBeam(arenaCards[k].getBoundingClientRect(), arenaCards[k + 1].getBoundingClientRect(), suitColor(cA));
+            }
+          }
+          arenaCards.forEach((el) => pulseClass(el, "card-punch", 340));
+          const arenaEl = document.getElementById("scoring-arena");
+          if (arenaEl) {
+            const r = arenaEl.getBoundingClientRect();
+            spawnPopup(r.left + r.width / 2, r.top + 42, ev.xMult ? `✨ 五行阵鸣 ×${ev.xMult}` : `✨ 五行相生 +${ev.deltaQi || 0}灵力`, ev.xMult ? "xmult" : "syn");
+            spawnHomingTrail(r, ev.xMult ? multPill : qiPill, ev.xMult ? ["#facc15", "#f87171"] : ["#34d399", "#38bdf8"], 10);
+          }
+          audio.playSynergyChime();
+          if (ev.xMult) triggerShake("sm");
+        } else if (ev.step === "card_shatter") {
+          const cardEl = document.querySelector(`[data-arena-card="${ev.sourceId}"]`);
+          if (cardEl) { cardEl.classList.add("card-shatter"); spawnShatter(cardEl.getBoundingClientRect()); spawnPopupOnEl(cardEl, "💥 琉璃碎裂!", "mult"); }
+          audio.playShatter(); triggerShake("md");
+        } else if (ev.step === "demon_effect") {
+          const dEl = document.getElementById("demon-pill");
+          pulseClass(dEl, "num-punch", 300);
+          spawnPopupOnEl(dEl, popTexts[0]?.text || ev.label, "retrig");
+          if (dEl) spawnHomingTrail(dEl.getBoundingClientRect(), multPill, ["#c084fc", "#f87171"], 8);
+          audio.playScoreTick(comboStep++, true);
+        } else {
+          const { el: targetEl, isArt } = resolveEventAnchor(ev);
+          if (!isArt && ev.sourceId) {
+            const count = (seenCardTriggers.get(ev.sourceId) || 0) + 1;
+            seenCardTriggers.set(ev.sourceId, count);
+            if (targetEl) {
+              pulseClass(targetEl, "card-punch", 380);
+              const r = targetEl.getBoundingClientRect();
+              if (count > 1 && ev.label.includes("重触发")) spawnPopup(r.left + r.width / 2, r.top - 12, "↻ 再次触发!", "retrig");
+              popTexts.forEach((pt, pIdx) => spawnPopup(r.left + r.width / 2, r.top + 14 - pIdx * 22, pt.text, pt.cls));
+              const cols = ev.xMult ? ["#facc15", "#f97316"] : ev.deltaMult ? ["#f87171", "#fecaca"] : ["#38bdf8", "#7dd3fc"];
+              spawnBurst(r.left + r.width / 2, r.top + r.height / 2, cols, ev.xMult ? 14 : 8, ev.xMult ? 4.4 : 3.0);
+              if (ev.deltaQi) spawnHomingTrail(r, qiPill, ["#38bdf8", "#7dd3fc"], 7);
+              if (ev.deltaMult || ev.xMult) spawnHomingTrail(r, multPill, ev.xMult ? ["#fde047", "#f97316"] : ["#f87171", "#fecaca"], ev.xMult ? 11 : 7);
+              if (ev.deltaStones) spawnHomingTrail(r, document.getElementById("stones-tile"), ["#fde047", "#facc15"], 8);
+            }
+          } else if (isArt && targetEl) {
+            pulseClass(targetEl, "joker-wiggle", 420);
+            const r = targetEl.getBoundingClientRect();
+            popTexts.forEach((pt, pIdx) => spawnPopup(r.left + r.width / 2, r.bottom + 14 + pIdx * 22, pt.text, pt.cls));
+            const cols = ev.xMult ? ["#facc15", "#fb923c"] : ev.deltaQi && !ev.deltaMult ? ["#38bdf8", "#7dd3fc"] : ["#f87171", "#facc15"];
+            spawnBurst(r.left + r.width / 2, r.top + r.height / 2, cols, ev.xMult ? 16 : 10, 4.4);
+            if (ev.deltaQi) spawnHomingTrail(r, qiPill, ["#38bdf8", "#7dd3fc"], 8);
+            if (ev.deltaMult || ev.xMult) spawnHomingTrail(r, multPill, ev.xMult ? ["#fde047", "#f97316"] : ["#f87171", "#fecaca"], ev.xMult ? 12 : 8);
+          }
+          if (ev.xMult && ev.xMult > 1) { audio.playXMultGong(); triggerShake(ev.xMult >= 2 ? "md" : "sm"); }
+          else if (ev.deltaStones && ev.deltaStones > 0) audio.playBuyCoin();
+          else audio.playScoreTick(comboStep++, Boolean(ev.deltaMult));
+        }
+        await waitSkippable(dynDelay);
+      }
+
+      // 阶段 5：中央大算式 + 36 枚拖尾粒子飞向总分 + CRT 增强 + 背景脉冲 + 破关闪光
+      const qiPill = document.getElementById("pill-qi-box"), multPill = document.getElementById("pill-mult-box");
+      const blindWon = res.roundScore >= targetScore;
+      if (blindWon && !ctx.flameLit) {
+        ctx.flameLit = true; flameActive = true;
+        const pb = document.getElementById("hand-preview-box"); if (pb) pb.classList.add("on-fire");
+      }
+      pulseClass(qiPill, "clash-left", 300); pulseClass(multPill, "clash-right", 300);
+      await waitSkippable(scaleMs(130));
+      const isBigHit = res.handScore >= 5000 || blindWon || res.handScore >= targetScore * 0.65;
+      if (blindWon) { audio.playBlindWinBoom(); triggerBlindWinFlash(); } else { audio.playTotalClash(isBigHit); }
+      triggerCrtSurge();
+      triggerShake(res.handScore >= 10000 || blindWon ? "lg" : res.handScore >= 800 ? "md" : "sm");
+
+      const arenaEl = document.getElementById("scoring-arena");
+      const scoreTargetEl = document.getElementById("score-cur-num");
+      if (arenaEl) {
+        const r = arenaEl.getBoundingClientRect();
+        spawnEquation(r.left + r.width / 2, r.top + r.height * 0.55, res.finalQi, res.finalMult, res.handScore);
+        spawnBurst(r.left + r.width / 2, r.top + r.height * 0.55, ["#fde047", "#facc15", "#38bdf8", "#f87171"], isBigHit ? 32 : 18, 5.8);
+        spawnHomingTrail(r, scoreTargetEl, ["#fde047", "#38bdf8", "#f87171", "#facc15"], isBigHit ? 34 : 20);
+      }
+      await animateScoreRoll(preRoundScore, res.roundScore, targetScore, scaleMs(460));
+      ctx.displayRoundScore = res.roundScore;
+      await waitSkippable(scaleMs(240));
+
+      // 阶段 6：拿起牌平稳放下 -> 滑走 -> 仅对新抽入的牌播发牌动画
+      document.querySelectorAll("#scoring-arena [data-arena-card]").forEach((el) => {
+        el.classList.remove("picked-up", "kicker-rest");
+        el.classList.add("put-down");
+      });
+      await waitSkippable(scaleMs(110));
+      document.querySelectorAll("#scoring-arena [data-arena-card]").forEach((el) => el.classList.add("slide-out"));
+      audio.playCardSwoosh(0.85);
+      await waitSkippable(scaleMs(180));
+
+      const keptIds = new Set(ctx.remainingHand.map((c) => c.id));
+      scoringCtx = null; isAnimating = false; fastForward = false; flameActive = false;
+      newDealtCardIds = res.phaseAfter === "player_turn" ? new Set(state.hand.filter((c) => !keptIds.has(c.id)).map((c) => c.id)) : new Set();
+      render();
+
+      if (res.phaseAfter === "breakthrough") { audio.playBreakthroughFanfare(); spawnBreakthroughRain(); spawnBanner(`⚡ 破境成功 · ${REALM_NAMES[state.ante] || `第${state.ante}境`}圆满！`); }
+      else if (res.phaseAfter === "victory") { audio.playBreakthroughFanfare(); spawnBreakthroughRain(); spawnBanner(state.maxAnte === 1 ? "✨ 第一关通关 · 炼气期圆满！ ✨" : "✨ 大道已成 · 八境渡劫飞升！ ✨"); }
+      else if (res.phaseAfter === "shop" && state.lastCashOut?.total > 0) { audio.playBuyCoin(); spawnPopupOnEl(document.getElementById("stones-tile"), `+${state.lastCashOut.total} 灵石`, "gold"); }
+      else if (res.phaseAfter === "player_turn") audio.playCardSwoosh(1.15);
+    }
+
+    /* ===== 主渲染 ===== */
+    function render() {
+      if (showGuide) { renderGuideModal(); return; }
+      if (showCodex) { renderCodexModal(); return; }
+      if (!state) { renderSectSelect(); return; }
+
+      syncDiscoveryFromRun(profile, state);
+      if ((state.phase === "victory" || state.phase === "defeat") && recordedEndForSeed !== `${state.seed}_${state.phase}_${state.ante}`) {
+        recordRunCompletion(profile, state, state.phase);
+        recordedEndForSeed = `${state.seed}_${state.phase}_${state.ante}`;
+      }
+      saveProfile(); save(); syncBgm();
+
+      app.classList.toggle("boss-mode", Boolean(state && state.phase === "player_turn" && state.blindIndex === 2));
+      const realm = state.ante > 8 ? `无尽仙界·第${state.ante}重` : (REALM_NAMES[state.ante] || `第${state.ante}境`);
+      const blindName = state.blindIndex === 0 ? "外劫试炼" : state.blindIndex === 1 ? "内劫秘境" : (BOSS_MAP[state.activeBossId]?.name || "天劫Boss");
+      const bossDesc = state.blindIndex === 2 && state.activeBossId ? (BOSS_MAP[state.activeBossId]?.description || "") : "";
+      const shownRoundScore = scoringCtx ? scoringCtx.displayRoundScore : state.roundScore;
+      const shownTargetScore = scoringCtx ? scoringCtx.targetScore : state.targetScore;
+      const pct = Math.min(100, Math.round((shownRoundScore / Math.max(1, shownTargetScore)) * 100));
+
+      const orderedSel = scoringCtx ? scoringCtx.playedCards : state.hand.filter((c) => selectedCardIds.includes(c.id));
+      const evalRes = evaluateDaoHand(orderedSel);
+      const displayHandType = scoringCtx ? scoringCtx.handType : evalRes.handType;
+      const hDef = HAND_DEFINITIONS[displayHandType];
+      const hLv = scoringCtx ? scoringCtx.handLv : (state.handLevels[displayHandType] || 1);
+      const hBase = getHandStatsAtLevel(displayHandType, hLv);
+      const shownQi = scoringCtx ? scoringCtx.liveQi : hBase.qi;
+      const shownMult = scoringCtx ? scoringCtx.liveMult : hBase.mult;
+      const artLimit = getEffectiveArtifactLimit(state);
+      const emptyArts = Math.max(0, Math.min(5, artLimit) - state.artifacts.length);
+      const selArt = selectedArtIdx >= 0 && selectedArtIdx < state.artifacts.length ? state.artifacts[selectedArtIdx] : null;
+      const selArtDef = selArt ? ARTIFACT_MAP[selArt.defId] : null;
+
+      app.innerHTML = `
+        <header class="gb-topbar">
+          <div class="top-row-1">
+            <div class="realm-title">✦ ${realm} · ${blindName}</div>
+            <div class="top-tools">
+              <span class="icon-btn gold" id="stones-tile">🪙 ${state.spiritStones}</span>
+              <button class="icon-btn" id="btn-speed" title="切换结算倍速 (1×/2×/4×/跳过/0.5×)">${speedLabel(animSpeed)}</button>
+              <button class="icon-btn" id="btn-guide" title="新手教学与12阶牌型表">📖</button>
+              <button class="icon-btn" id="btn-audio" title="音效开关">${soundMuted ? "🔇" : "🔊"}</button>
+              <button class="icon-btn" id="btn-more" title="更多（战报/道果/藏经阁/重开）">⚙</button>
+            </div>
+          </div>
+          <div class="top-row-2">
+            <div class="score-bar-wrap">
+              <div class="score-bar-fill" id="score-bar-fill" style="width:${pct}%"></div>
+              <div class="score-bar-label"><span id="score-cur-num">${formatDaoScore(shownRoundScore)}</span>&nbsp;/&nbsp;<span>${formatDaoScore(shownTargetScore)}</span></div>
+            </div>
+            <span style="font-size:10px;font-family:var(--ui-font);color:#cde2dc;white-space:nowrap;">牌库 ${state.drawPile.length}/${state.deck.length}</span>
+          </div>
+          ${bossDesc ? `<div class="boss-pill">⚠ 天劫规则：${bossDesc}</div>` : ""}
+
+          ${showMoreDrawer ? `
+            <div class="more-drawer">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <b style="color:#f4cf72;">${STAKE_MAP[state.stake || 1]?.name || "白阶"} · 第${state.ante}/${state.maxAnte}境</b>
+                <span style="font-size:10px;color:#9cc0b7;">Seed: ${state.seed}</span>
+              </div>
+              <div style="font-size:11px;color:#fde68a;">道果：${state.daoFruits.map((f) => DAO_FRUIT_MAP[f]?.name).join("、") || "暂无"}</div>
+              <div class="drawer-log">${logs.map((l) => `<div>• ${l}</div>`).join("")}</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                <button class="icon-btn" id="btn-codex">📜 藏经阁</button>
+                <button class="icon-btn" id="btn-crt">📺 CRT</button>
+                <button class="icon-btn" style="background:#7f1d1d;border-color:#fca5a5;" id="btn-reset">🔄 重开</button>
+              </div>
+            </div>
+          ` : ""}
+        </header>
+
+        <section class="shelf-wrap">
+          <div class="shelf-row">
+            <div class="art-slots">
+              ${state.artifacts.map((a, idx) => {
+                const def = ARTIFACT_MAP[a.defId];
+                const tag = a.disabled ? "封" : a.binding ? "绑" : a.perishableTurns !== undefined ? `${a.perishableTurns}` : a.rental ? "租" : "";
+                return `<div class="art-card idle-float ${idx === selectedArtIdx ? "selected" : ""} ${a.edition !== "base" ? `ed-${a.edition}` : ""}" style="--float-delay:${(idx * 0.4).toFixed(2)}s;${a.disabled ? "opacity:0.45;" : ""}" data-art-idx="${idx}" data-art-id="${a.instanceId}" title="${def?.name}：${def?.description || ""}">
+                  ${tag ? `<span class="art-tag-dot">${tag}</span>` : ""}
+                  <div class="art-sprite" style="background-position:${artifactSpritePos(a.defId)}"></div>
+                  <div class="art-label">${(def?.name || a.defId).slice(0, 4)}</div>
+                </div>`;
+              }).join("")}
+              ${Array.from({ length: emptyArts }, () => `<div class="art-card empty-slot">法宝位</div>`).join("")}
+            </div>
+            <div class="cons-col">
+              ${state.consumables.length === 0
+                ? `<div class="cons-card empty">符箓空</div><div class="cons-card empty">禁术空</div>`
+                : state.consumables.map((cid, idx) => {
+                    const def = CONSUMABLE_MAP[cid];
+                    return `<div class="cons-card" data-cons-idx="${idx}" title="${def?.description || ""}">${(def?.name || cid).slice(0, 4)}</div>`;
+                  }).join("")}
+            </div>
+          </div>
+
+          ${selArt && selArtDef ? `
+            <div class="art-detail-pop">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <b style="color:#f4cf72;">【${selArtDef.name}】${EDITION_NAMES[selArt.edition] ? `·${EDITION_NAMES[selArt.edition]}` : ""}</b>
+                <div style="display:flex;gap:4px;">
+                  <button class="icon-btn" id="art-left">←左移</button>
+                  <button class="icon-btn" id="art-right">右移→</button>
+                  <button class="icon-btn" style="background:#8f1d14;" id="art-sell">出售</button>
+                  <button class="icon-btn" id="art-close">✕</button>
+                </div>
+              </div>
+              <div style="margin-top:4px;line-height:1.45;color:#e4efe9;">${selArtDef.description}</div>
+            </div>
+          ` : ""}
+        </section>
+
+        <section class="hand-preview ${scoringCtx?.flameLit ? "on-fire" : ""}" id="hand-preview-box">
+          <div class="score-main-row">
+            <div class="mini-stats">
+              <div>出招 <b style="color:var(--water)">${state.handsLeft}</b></div>
+              <div>弃牌 <b style="color:var(--fire)">${state.discardsLeft}</b></div>
+            </div>
+            <div class="formula-box">
+              <span class="pill-qi" id="pill-qi-box"><span id="live-qi-val">${formatDaoScore(shownQi)}</span> 灵力</span>
+              <span style="font-weight:900;color:#8a611c;font-size:14px;">×</span>
+              <span class="pill-mult" id="pill-mult-box"><span id="live-mult-val">${formatDaoMult(shownMult)}</span> 悟道</span>
+            </div>
+            <div class="mini-stats" style="text-align:right;" id="demon-pill">
+              <div style="color:#204540;">${orderedSel.length ? `${hDef.name} Lv.${hLv}` : "未选牌"}</div>
+              <div style="color:#6d2875;">心魔 ${state.innerDemon}/10</div>
+            </div>
+          </div>
+          <div class="preview-sub-row">
+            <span>${orderedSel.length ? `${hDef.name}（${HAND_PLAIN[displayHandType]?.alias || ""}）` : "选 1–5 张灵牌预览道法"}</span>
+            <span id="syn-hint-text" style="color:${scoringCtx?.flameLit ? "#b83728" : "#1f6f58"}">
+              ${scoringCtx?.flameLit
+                ? "🔥 渡劫仙火已燃！"
+                : evalRes.synergyLinks > 0
+                  ? `✨ 相生${evalRes.synergyLinks}段${evalRes.isFiveElementResonance ? " 阵鸣×1.25" : ""}`
+                  : "水→木→火→金 相生"}
+            </span>
+          </div>
+        </section>
+
+        <main class="stage-area" id="stage-body"></main>
+      `;
+
+      document.getElementById("btn-speed").onclick = () => {
+        const idx = SPEED_CYCLE.indexOf(animSpeed);
+        animSpeed = SPEED_CYCLE[(idx + 1) % SPEED_CYCLE.length];
+        localStorage.setItem(SPEED_KEY, String(animSpeed));
+        syncAnimScale();
+        const btn = document.getElementById("btn-speed");
+        if (btn) btn.textContent = speedLabel(animSpeed);
+        audio.playCardSelect(true);
+        if (!isAnimating) render();
+      };
+      document.getElementById("btn-guide").onclick = () => { if (isAnimating) return; showMoreDrawer = false; showGuide = true; guideTab = "hands"; render(); };
+      document.getElementById("btn-audio").onclick = () => { soundMuted = !soundMuted; audio.setMuted(soundMuted); if (!isAnimating) render(); else document.getElementById("btn-audio").textContent = soundMuted ? "🔇" : "🔊"; };
+      document.getElementById("btn-more").onclick = () => { if (isAnimating) return; showMoreDrawer = !showMoreDrawer; render(); };
+
+      if (showMoreDrawer) {
+        document.getElementById("btn-codex").onclick = () => { showMoreDrawer = false; showCodex = true; render(); };
+        document.getElementById("btn-crt").onclick = () => document.body.classList.toggle("crt");
+        document.getElementById("btn-reset").onclick = () => {
+          isAnimating = false; scoringCtx = null; flameActive = false; showMoreDrawer = false;
+          localStorage.removeItem(SAVE_KEY); state = null; recordedEndForSeed = ""; selectedCardIds = []; selectedArtIdx = -1;
+          render();
+        };
+      }
+
+      document.querySelectorAll("[data-art-idx]").forEach((el) => {
+        el.onclick = () => {
+          if (isAnimating) return;
+          const idx = Number(el.dataset.artIdx);
+          selectedArtIdx = selectedArtIdx === idx ? -1 : idx;
+          render();
+        };
+      });
+      const artL = document.getElementById("art-left");
+      if (artL) artL.onclick = () => { if (selectedArtIdx > 0) { reorderArtifacts(state, selectedArtIdx, selectedArtIdx - 1); selectedArtIdx--; render(); } };
+      const artR = document.getElementById("art-right");
+      if (artR) artR.onclick = () => { if (selectedArtIdx < state.artifacts.length - 1) { reorderArtifacts(state, selectedArtIdx, selectedArtIdx + 1); selectedArtIdx++; render(); } };
+      const artSell = document.getElementById("art-sell");
+      if (artSell) artSell.onclick = () => {
+        const refund = sellArtifact(state, state.artifacts[selectedArtIdx].instanceId);
+        if (refund < 0) { addLog("⛔ 道契绑定法宝不可出售！"); triggerShake("sm"); }
+        else { addLog(`出售法宝 +${refund}灵石`); audio.playBuyCoin(); selectedArtIdx = -1; }
+        render();
+        if (refund > 0) spawnPopupOnEl(document.getElementById("stones-tile"), `+${refund} 灵石`, "gold");
+      };
+      const artClose = document.getElementById("art-close");
+      if (artClose) artClose.onclick = () => { selectedArtIdx = -1; render(); };
+
+      document.querySelectorAll("[data-cons-idx]").forEach((el) => {
+        el.onclick = () => {
+          if (isAnimating) return;
+          const res = useConsumable(state, Number(el.dataset.consIdx), selectedCardIds);
+          addLog(res.message);
+          if (res.ok) {
+            selectedCardIds = []; audio.playSynergyChime();
+            const r = el.getBoundingClientRect();
+            spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ["#c084fc", "#fde047", "#38bdf8"], 14, 4.2);
+          }
+          render();
+        };
+      });
+
+      const stageBody = document.getElementById("stage-body");
+      if (scoringCtx) renderPlayTable(stageBody);
+      else if (state.phase === "realm_select") renderRealmSelect(stageBody);
+      else if (state.phase === "player_turn") renderPlayTable(stageBody);
+      else if (state.phase === "breakthrough") renderBreakthrough(stageBody);
+      else if (state.phase === "shop") renderShop(stageBody);
+      else renderEnd(stageBody);
+    }
+
+    /* ===== 牌桌（方案 2：单排 8 张弧形扇面 + 中央八卦聚灵阵台） ===== */
+    function renderPlayTable(container) {
+      const displayHand = scoringCtx ? scoringCtx.remainingHand : state.hand;
+      const orderedSel = scoringCtx ? scoringCtx.playedCards : state.hand.filter((c) => selectedCardIds.includes(c.id));
+      const previewEval = evaluateDaoHand(orderedSel);
+      const scoringIdSet = scoringCtx ? scoringCtx.scoringIdSet : new Set(previewEval.scoringCardIds);
+      const dealtNow = !scoringCtx ? new Set(newDealtCardIds) : new Set();
+      if (!scoringCtx) newDealtCardIds.clear();
+      let dealOrder = 0;
+
+      container.innerHTML = `
+        <div class="scoring-arena ${scoringCtx ? "" : "arena-idle"}" id="scoring-arena" ${scoringCtx ? 'title="点击阵台立即快进结算"' : ""}>
+          ${scoringCtx ? `
+            <div class="arena-badge active" id="arena-stage-title">✦ 聚灵阵台 · ${HAND_DEFINITIONS[scoringCtx.handType].name}（${HAND_PLAIN[scoringCtx.handType]?.alias || ""}）准备就绪</div>
+            <div class="arena-row">
+              ${scoringCtx.playedCards.map((c, idx) => renderSpiritCardHtml(c, {
+                isArena: true,
+                idx,
+                total: scoringCtx.playedCards.length,
+                rotDeg: (((idx * 17 + c.rank * 7) % 7) - 3) * 0.95
+              })).join("")}
+            </div>
+          ` : `
+            <div class="arena-badge" id="event-live-text">
+              ${orderedSel.length > 0
+                ? `✦ 已选 ${orderedSel.length} 张 · ${HAND_DEFINITIONS[previewEval.handType].name}（${HAND_PLAIN[previewEval.handType]?.alias || ""}）· 点「出招结算」出牌`
+                : `✦ ${lastEventsText}`}
+            </div>
+          `}
+        </div>
+
+        <div class="hand-dock-wrap">
+          <div class="hand-fan-8" id="hand-row">
+            ${displayHand.map((c, idx) => {
+              const isSel = !scoringCtx && selectedCardIds.includes(c.id);
+              const isKicker = isSel && !scoringIdSet.has(c.id);
+              const shouldDeal = dealtNow.has(c.id);
+              const dOrd = shouldDeal ? dealOrder++ : 0;
+              return renderSpiritCardHtml(c, { isSel, isKicker, idx, total: displayHand.length, dealIn: shouldDeal, dealOrder: dOrd });
+            }).join("")}
+          </div>
+
+          <div class="sort-strip">
+            <span>2→10→11散→12真→13尊→14祖</span>
+            <div class="sort-btns">
+              <button class="mini-act" id="btn-move-left" ${isAnimating || selectedCardIds.length !== 1 ? "disabled" : ""}>←</button>
+              <button class="mini-act" id="btn-move-right" ${isAnimating || selectedCardIds.length !== 1 ? "disabled" : ""}>→</button>
+              <button class="mini-act" id="btn-sort-rank" ${isAnimating ? "disabled" : ""}>14→2</button>
+              <button class="mini-act" id="btn-sort-suit" ${isAnimating ? "disabled" : ""}>五行</button>
+            </div>
+          </div>
+
+          <div class="dock-row">
+            <button class="gb-btn gb-btn-blue" id="btn-discard" ${isAnimating || selectedCardIds.length === 0 || state.discardsLeft <= 0 ? "disabled" : ""}>弃牌重洗</button>
+            <button class="gb-btn gb-btn-green" id="btn-hint" ${isAnimating ? "disabled" : ""}>💡 推荐</button>
+            <button class="gb-btn gb-btn-red" id="btn-play" ${isAnimating || selectedCardIds.length === 0 ? "disabled" : ""}>${isAnimating ? "结算中..." : `出招结算 (${selectedCardIds.length})`}</button>
+          </div>
+        </div>
+      `;
+
+      const arenaEl = document.getElementById("scoring-arena");
+      if (arenaEl) arenaEl.onclick = () => { if (scoringCtx) fastForward = true; };
+
+      document.querySelectorAll("[data-card-id]").forEach((el) => {
+        el.onclick = () => {
+          if (isAnimating) return;
+          showMoreDrawer = false; selectedArtIdx = -1;
+          const id = el.dataset.cardId;
+          if (selectedCardIds.includes(id)) { selectedCardIds = selectedCardIds.filter((x) => x !== id); audio.playCardSelect(false); }
+          else if (selectedCardIds.length < 5) { selectedCardIds.push(id); audio.playCardSelect(true); }
+          render();
+        };
+      });
+
+      document.getElementById("btn-play").onclick = () => {
+        if (isAnimating || selectedCardIds.length === 0) return;
+        showMoreDrawer = false; selectedArtIdx = -1;
+        const playedCardsSnap = state.hand.filter((c) => selectedCardIds.includes(c.id)).map((c) => ({ ...c }));
+        const remainingHandSnap = state.hand.filter((c) => !selectedCardIds.includes(c.id)).map((c) => ({ ...c }));
+        const preRoundScore = state.roundScore, preTargetScore = state.targetScore;
+        const preEval = evaluateDaoHand(playedCardsSnap);
+        const preHandLv = state.handLevels[preEval.handType] || 1;
+        const preBase = getHandStatsAtLevel(preEval.handType, preHandLv);
+        const res = playHand(state, playedCardsSnap.map((c) => c.id));
+        selectedCardIds = [];
+        if (!res.allowed) {
+          lastEventsText = `⛔ ${res.blockedReason}`; addLog(lastEventsText); triggerShake("sm"); render(); return;
+        }
+        lastEventsText = `${HAND_DEFINITIONS[res.handType].name}：${formatDaoScore(res.finalQi)}×${formatDaoMult(res.finalMult)} = ${formatDaoScore(res.handScore)}`;
+        addLog(lastEventsText);
+        isAnimating = true; fastForward = false;
+        scoringCtx = {
+          playedCards: playedCardsSnap, remainingHand: remainingHandSnap, scoringIdSet: new Set(preEval.scoringCardIds),
+          handType: res.handType, handLv: preHandLv, liveQi: preBase.qi, liveMult: preBase.mult,
+          preRoundScore, displayRoundScore: preRoundScore, targetScore: preTargetScore, flameLit: false, res
+        };
+        render();
+        runScoringSequence(scoringCtx);
+      };
+
+      document.getElementById("btn-hint").onclick = recommendBestHand;
+      document.getElementById("btn-discard").onclick = async () => {
+        if (isAnimating || selectedCardIds.length === 0 || state.discardsLeft <= 0) return;
+        isAnimating = true;
+        const toDiscard = [...selectedCardIds];
+        toDiscard.forEach((id) => { const el = document.querySelector(`[data-card-id="${id}"]`); if (el) el.classList.add("discard-out"); });
+        audio.playCardSwoosh(0.8);
+        await new Promise((r) => setTimeout(r, scaleMs(160)));
+        const prevIds = new Set(state.hand.map((c) => c.id));
+        discardCards(state, toDiscard);
+        selectedCardIds = []; isAnimating = false;
+        newDealtCardIds = new Set(state.hand.filter((c) => !prevIds.has(c.id)).map((c) => c.id));
+        lastEventsText = "已弃牌并仅补抽替换灵牌";
+        render(); audio.playCardSwoosh(1.12);
+      };
+      document.getElementById("btn-move-left").onclick = () => {
+        const i = state.hand.findIndex((c) => c.id === selectedCardIds[0]);
+        if (i > 0) { reorderHand(state, i, i - 1); audio.playCardSelect(true); render(); }
+      };
+      document.getElementById("btn-move-right").onclick = () => {
+        const i = state.hand.findIndex((c) => c.id === selectedCardIds[0]);
+        if (i >= 0 && i < state.hand.length - 1) { reorderHand(state, i, i + 1); audio.playCardSelect(true); render(); }
+      };
+      document.getElementById("btn-sort-rank").onclick = () => { state.hand.sort((a, b) => b.rank - a.rank); audio.playCardSwoosh(1.05); render(); };
+      document.getElementById("btn-sort-suit").onclick = () => {
+        const o = { water: 0, wood: 1, fire: 2, metal: 3 };
+        state.hand.sort((a, b) => o[a.suit] - o[b.suit] || b.rank - a.rank);
+        audio.playCardSwoosh(1.05); render();
+      };
+    }
+
+    /* ===== 择劫而进 ===== */
+    function renderRealmSelect(container) {
+      const realm = REALM_NAMES[state.ante] || `第${state.ante}境`;
+      const labels = ["外劫 · 试炼", "内劫 · 秘境", `天劫 Boss · ${BOSS_MAP[state.activeBossId]?.name || "天劫"}`];
+      container.innerHTML = `
+        <div class="stage-scroll" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="gb-panel" style="text-align:center;padding:8px;">
+            <b style="font-size:16px;font-family:var(--gb-font);color:#1b3837;">✦ 第 ${state.ante} 关 · ${realm} · 择劫而进 ✦</b>
+            ${state.maxAnte === 1 ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;">当前默认开放第一关（炼气期 · 共3劫），后续关卡敬请期待</div>` : ""}
+          </div>
+          ${[0, 1, 2].map((idx) => {
+            const isCur = idx === state.blindIndex;
+            const tag = idx < 2 ? SKIP_TAG_MAP[state.skipTagsForAnte[idx]] : null;
+            return `
+              <div class="gb-card-item ${isCur ? "highlight" : ""}" style="${isCur ? "" : "opacity:0.72;"}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <b style="font-size:15px;font-family:var(--gb-font);color:${idx === 2 ? "#9e261b" : "#1b3837"};">${labels[idx]}</b>
+                  <span style="font-size:11px;font-weight:700;color:${isCur ? "#b83728" : "#666"};">${isCur ? "当前劫难" : idx < state.blindIndex ? "已渡过" : "未解锁"}</span>
+                </div>
+                <div style="font-size:12px;line-height:1.45;color:#3f3930;">
+                  ${idx === 2 ? `⚠ ${BOSS_MAP[state.activeBossId]?.description || ""}` : `跳过机缘：<b>${tag?.name}</b>（${tag?.description}）`}
+                </div>
+                ${isCur ? `
+                  <div style="display:flex;gap:8px;">
+                    <button class="gb-btn gb-btn-red gb-btn-sm" style="flex:1;" id="btn-start-blind">迎战此劫</button>
+                    ${idx < 2 ? `<button class="gb-btn gb-btn-blue gb-btn-sm" id="btn-skip-blind">跳过领机缘</button>` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      const sBtn = document.getElementById("btn-start-blind");
+      if (sBtn) sBtn.onclick = () => {
+        startCurrentBlind(state); selectedCardIds = [];
+        newDealtCardIds = new Set(state.hand.map((c) => c.id));
+        audio.playCardSwoosh(1.1);
+        addLog(`迎战 ${realm} ${labels[state.blindIndex]}，目标 ${formatDaoScore(state.targetScore)}`);
+        render();
+      };
+      const skBtn = document.getElementById("btn-skip-blind");
+      if (skBtn) skBtn.onclick = () => { const r = skipCurrentBlind(state); audio.playSynergyChime(); addLog(r.summary); render(); };
+    }
+
+    /* ===== 破境道果 ===== */
+    function renderBreakthrough(container) {
+      container.innerHTML = `
+        <div class="stage-scroll" style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
+          <div class="gb-panel" style="text-align:center;">
+            <h2 style="margin:0 0 4px;font-family:var(--gb-font);color:#9e261b;font-size:20px;">⚡ ${REALM_NAMES[state.ante]} · 破境圆满！</h2>
+            <div style="font-size:12px;color:var(--muted);">择一永久「破境道果」炼化入体，晋升下一境界：</div>
+          </div>
+          ${state.breakthroughChoices.map((fid, idx) => {
+            const f = DAO_FRUIT_MAP[fid];
+            return `
+              <div class="gb-card-item highlight booster-reveal" style="--opt-i:${idx};">
+                <b style="font-size:16px;font-family:var(--gb-font);color:#8a4f08;">✦ ${f?.name || fid}</b>
+                <div style="font-size:12px;line-height:1.5;">${f?.description || ""}</div>
+                <button class="gb-btn gb-btn-green gb-btn-sm" data-fruit="${fid}">炼化此道果</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      document.querySelectorAll("[data-fruit]").forEach((btn) => {
+        btn.onclick = () => {
+          const fid = btn.dataset.fruit;
+          const prev = REALM_NAMES[state.ante] || `第${state.ante}境`;
+          selectBreakthroughFruit(state, fid);
+          const next = REALM_NAMES[state.ante] || `第${state.ante}境`;
+          audio.playBreakthroughFanfare(); spawnBreakthroughRain();
+          spawnBanner(`✨ 境界突破：${prev} → ${next} ✨`);
+          addLog(`炼化道果「${DAO_FRUIT_MAP[fid]?.name}」`); render();
+        };
+      });
+    }
+
+    /* ===== 修仙坊市 & 秘境卡包 ===== */
+    function renderShop(container) {
+      if (state.openBooster) {
+        const ob = state.openBooster;
+        const rev = justOpenedBooster; justOpenedBooster = false;
+        container.innerHTML = `
+          <div class="stage-scroll" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="gb-panel" style="text-align:center;padding:8px;">
+              <b style="font-family:var(--gb-font);font-size:16px;color:#9e261b;">✨ 开启「${ob.packName}」— 任选 ${ob.picksRemaining} 项 ✨</b>
+            </div>
+            <div class="grid-2">
+              ${ob.options.map((opt, idx) => {
+                const aCls = rev ? "booster-reveal" : "";
+                if (opt.kind === "artifact") {
+                  const def = ARTIFACT_MAP[opt.defId];
+                  return `<div class="gb-card-item highlight ${aCls}" style="--opt-i:${idx};">
+                    <div>
+                      <div style="font-size:10px;color:#1e5b88;font-weight:700;">本命法宝${EDITION_NAMES[opt.edition] ? `·${EDITION_NAMES[opt.edition]}` : ""}</div>
+                      <b style="font-size:14px;color:#8a4f08;">${def?.name || opt.defId}</b>
+                      <div style="font-size:11px;margin-top:3px;line-height:1.4;">${def?.description || ""}</div>
+                    </div>
+                    <button class="gb-btn gb-btn-green gb-btn-sm" data-pick-opt="${opt.uid}">收为本命法宝</button>
+                  </div>`;
+                }
+                if (opt.kind === "consumable") {
+                  const def = CONSUMABLE_MAP[opt.defId];
+                  return `<div class="gb-card-item highlight ${aCls}" style="--opt-i:${idx};">
+                    <div>
+                      <div style="font-size:10px;color:#7c3aed;font-weight:700;">${def?.kind === "manual" ? "功法玉简" : def?.kind === "forbidden" ? "上古禁术" : "修仙符箓"}</div>
+                      <b style="font-size:14px;color:#8a4f08;">${def?.name || opt.defId}</b>
+                      <div style="font-size:11px;margin-top:3px;line-height:1.4;">${def?.description || ""}</div>
+                    </div>
+                    <button class="gb-btn gb-btn-green gb-btn-sm" data-pick-opt="${opt.uid}">选取此物</button>
+                  </div>`;
+                }
+                const c = opt.card, rMeta = RANK_META[c.rank], sMeta = SUIT_META[c.suit];
+                return `<div class="gb-card-item highlight ${aCls}" style="--opt-i:${idx};">
+                  <div>
+                    <div style="font-size:10px;color:${suitColor(c)};font-weight:700;">${sMeta.name}灵牌</div>
+                    <b style="font-size:15px;color:${suitColor(c)};">${rankBadgeText(c.rank)} · ${rMeta.title}</b>
+                    <div style="font-size:11px;margin-top:3px;">${[ENH_NAMES[c.enhancement], EDITION_NAMES[c.edition], SEAL_NAMES[c.seal], c.bonusQi ? `+${c.bonusQi}灵力` : ""].filter(Boolean).join("·") || "基础灵牌"}</div>
+                  </div>
+                  <button class="gb-btn gb-btn-green gb-btn-sm" data-pick-opt="${opt.uid}">收入牌库</button>
+                </div>`;
+              }).join("")}
+            </div>
+            <button class="gb-btn gb-btn-blue gb-btn-sm" id="btn-skip-booster">放弃并关闭卡包</button>
+          </div>
+        `;
+        document.querySelectorAll("[data-pick-opt]").forEach((btn) => {
+          btn.onclick = () => {
+            const r = btn.getBoundingClientRect();
+            const res = pickBoosterOption(state, btn.dataset.pickOpt);
+            addLog(res.message);
+            if (res.ok) { audio.playSynergyChime(); spawnBurst(r.left + r.width / 2, r.top, ["#fde047", "#34d399", "#38bdf8"], 14, 4.2); }
+            render();
+          };
+        });
+        document.getElementById("btn-skip-booster").onclick = () => { skipBoosterPack(state); audio.playCardSelect(false); render(); };
+        return;
+      }
+
+      const cash = state.lastCashOut;
+      const rerollText = state.freeRerollsThisShop > 0 ? `免费刷新 (${state.freeRerollsThisShop})` : `刷新 (${state.rerollCost}灵石)`;
+      const voucher = state.shopVoucherId ? VOUCHER_MAP[state.shopVoucherId] : null;
+      const voucherPrice = voucher ? Math.max(1, Math.floor((voucher.cost * (100 - state.discountPercent)) / 100)) : 10;
+      const flip = justRerolled; justRerolled = false;
+
+      container.innerHTML = `
+        <div class="stage-scroll" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="gb-panel" style="padding:7px 9px;display:flex;justify-content:space-between;align-items:center;">
+            <b style="font-family:var(--gb-font);font-size:15px;color:#1b3837;">🏮 修仙坊市</b>
+            ${cash ? `<span style="font-size:11px;color:#1f6f58;font-weight:700;">本劫结算 +${cash.total} 灵石</span>` : ""}
+          </div>
+
+          <div class="grid-2">
+            ${state.shopItems.map((item, idx) => {
+              const def = item.kind === "artifact" ? ARTIFACT_MAP[item.defId] : CONSUMABLE_MAP[item.defId];
+              const ed = item.edition ? EDITION_NAMES[item.edition] : "";
+              return `<div class="gb-card-item ${item.sold ? "" : "highlight"} ${flip ? "shop-flip-in" : ""}" style="--shop-i:${idx};">
+                <div>
+                  <div style="font-size:10px;color:#1e5b88;font-weight:700;">${item.kind === "artifact" ? `法宝${ed ? `·${ed}` : ""}` : (def?.kind === "manual" ? "功法玉简" : def?.kind === "forbidden" ? "上古禁术" : "修仙符箓")}</div>
+                  <b style="font-size:13px;color:#8a4f08;">${def?.name || item.defId}</b>
+                  <div style="font-size:11px;line-height:1.35;margin-top:2px;color:#3d372f;">${def?.description || ""}</div>
+                </div>
+                <button class="gb-btn gb-btn-green gb-btn-sm" data-buy="${item.uid}" ${item.sold || state.spiritStones < item.price ? "disabled" : ""}>${item.sold ? "已售罄" : `购买 (${item.price})`}</button>
+              </div>`;
+            }).join("")}
+          </div>
+
+          <div class="gb-card-item" style="border-color:#7c3aed;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div>
+                <div style="font-size:10px;color:#6d2875;font-weight:700;">洞天秘传（每境限1·永久）</div>
+                <b style="font-size:13px;color:#5b21b6;">${voucher ? voucher.name : "已全数参悟"}</b>
+                <div style="font-size:11px;color:#3d372f;">${voucher ? voucher.description : "本局秘传已全部解锁"}</div>
+              </div>
+              <button class="gb-btn gb-btn-blue gb-btn-sm" id="btn-buy-voucher" ${!voucher || state.shopVoucherSold || state.spiritStones < voucherPrice ? "disabled" : ""}>${state.shopVoucherSold ? "已悟" : voucher ? `参悟(${voucherPrice})` : "无"}</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            ${state.shopBoosters.map((b) => {
+              const pDef = BOOSTER_PACK_MAP[b.packId];
+              return `<div class="gb-card-item ${b.opened ? "" : "highlight"}" data-pack-card="${b.uid}" style="border-color:#1e5b88;">
+                <div>
+                  <div style="font-size:10px;color:#1e5b88;font-weight:700;">秘境卡包（${pDef?.choices}选${pDef?.picks}）</div>
+                  <b style="font-size:13px;color:#17466e;">${pDef?.name || b.packId}</b>
+                  <div style="font-size:10px;color:#4a4339;">${pDef?.description || ""}</div>
+                </div>
+                <button class="gb-btn gb-btn-green gb-btn-sm" data-open-pack="${b.uid}" ${b.opened || state.spiritStones < b.price ? "disabled" : ""}>${b.opened ? "已开启" : `开启 (${b.price})`}</button>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="dock-row" style="grid-template-columns:1fr 1.3fr;padding:6px 10px 10px;">
+          <button class="gb-btn gb-btn-blue gb-btn-sm" id="btn-reroll">${rerollText}</button>
+          <button class="gb-btn gb-btn-red gb-btn-sm" id="btn-leave-shop">离开坊市 → 下一劫</button>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-buy]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = state.shopItems.find((x) => x.uid === btn.dataset.buy);
+          const r = btn.getBoundingClientRect();
+          const res = buyShopItem(state, btn.dataset.buy);
+          addLog(res.ok ? "坊市购入成功！" : (res.reason || "购买失败"));
+          if (res.ok) {
+            audio.playBuyCoin();
+            spawnBurst(r.left + r.width / 2, r.top, ["#fde047", "#38bdf8", "#34d399"], 14, 4.2);
+            if (item) spawnPopupOnEl(document.getElementById("stones-tile"), `-${item.price} 灵石`, "gold");
+          } else triggerShake("sm");
+          render();
+        };
+      });
+      const vBtn = document.getElementById("btn-buy-voucher");
+      if (vBtn) vBtn.onclick = () => {
+        const res = buyShopVoucher(state); addLog(res.message);
+        if (res.ok) { audio.playSynergyChime(); spawnPopupOnEl(document.getElementById("stones-tile"), `-${voucherPrice} 灵石`, "gold"); }
+        render();
+      };
+      document.querySelectorAll("[data-open-pack]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (isAnimating) return;
+          const uid = btn.dataset.openPack;
+          const card = document.querySelector(`[data-pack-card="${uid}"]`);
+          isAnimating = true; audio.playBoosterTear();
+          if (card) { card.classList.add("pack-tearing"); const r = card.getBoundingClientRect(); spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ["#fde047", "#38bdf8", "#c084fc"], 22, 5.2); }
+          triggerShake("sm");
+          await new Promise((r) => setTimeout(r, scaleMs(220)));
+          const res = openShopBooster(state, uid);
+          isAnimating = false; justOpenedBooster = Boolean(res.ok);
+          addLog(res.message); render();
+        };
+      });
+      document.getElementById("btn-reroll").onclick = () => {
+        const res = rerollShop(state);
+        if (!res.ok) { addLog(res.reason || "刷新失败"); triggerShake("sm"); }
+        else { justRerolled = true; audio.playCardSwoosh(1.2); }
+        render();
+      };
+      document.getElementById("btn-leave-shop").onclick = () => { leaveShop(state); audio.playCardSelect(true); render(); };
+    }
+
+    /* ===== 终局结算 ===== */
+    function renderEnd(container) {
+      const win = state.phase === "victory";
+      const isSingleStage = state.maxAnte === 1;
+      container.innerHTML = `
+        <div class="stage-scroll" style="display:flex;flex-direction:column;justify-content:center;gap:12px;">
+          <div class="gb-panel" style="text-align:center;padding:18px 14px;">
+            <h1 style="margin:0 0 8px;font-family:var(--gb-font);font-size:23px;color:${win ? "#8a4f08" : "#9e261b"};">
+              ${win ? (isSingleStage ? "✨ 第一关通关 · 炼气期圆满 ✨" : "✨ 大道已成 · 渡劫飞升 ✨") : "💀 道消身陨 · 再入轮回"}
+            </h1>
+            <div style="font-size:12px;line-height:1.7;">
+              <div>宗门：<b>${SECT_MAP[state.sectId]?.name || state.sectId}</b> · ${STAKE_MAP[state.stake || 1]?.name}</div>
+              <div>抵达关卡：<b>第 ${state.ante}/${state.maxAnte} 关（${REALM_NAMES[state.ante] || `第${state.ante}境`}）${state.endlessMode ? " (无尽)" : ""}</b></div>
+              <div>本局最高单招：<b>${formatDaoScore(state.highestHandScore)}</b> 道行</div>
+              ${isSingleStage && win ? `<div style="margin-top:4px;color:#1f6f58;font-weight:700;">当前版本默认开放第一关，第 2–8 关后续开放！</div>` : ""}
+              <div style="margin-top:4px;color:var(--muted);">Seed: <code>${state.seed}</code></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+              ${win && !isSingleStage ? `<button class="gb-btn gb-btn-green" id="btn-endless">🚀 踏入无尽仙界 (Ante 9+)</button>` : ""}
+              <button class="gb-btn gb-btn-blue gb-btn-sm" id="btn-copy-seed">复制 Seed 分享</button>
+              <button class="gb-btn gb-btn-red" id="btn-restart">${isSingleStage ? "再战第一关 / 切换宗门" : "返回宗门选择"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const endBtn = document.getElementById("btn-endless");
+      if (endBtn) endBtn.onclick = () => { enterEndlessMode(state); addLog("踏入无尽仙界！"); render(); };
+      document.getElementById("btn-copy-seed").onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(state.seed).catch(() => {}); addLog(`已复制 Seed: ${state.seed}`); render(); };
+      document.getElementById("btn-restart").onclick = () => { localStorage.removeItem(SAVE_KEY); state = null; recordedEndForSeed = ""; selectedCardIds = []; render(); };
+    }
+
+    /* ===== 宗门与关卡选择（9:16 竖屏工笔重彩主页 · 默认先只开放第 1 关） ===== */
+    function renderSectSelect() {
+      selectedStake = 1;
+      const curStake = STAKE_MAP[selectedStake];
+      const sum = getCodexSummary(profile);
+      app.innerHTML = `
+        <header class="gb-topbar" style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h1 style="margin:0;font-size:22px;color:#f6d57d;letter-spacing:3px;">《凡骨登仙》</h1>
+              <div style="font-size:10px;font-family:var(--ui-font);color:#cbe0da;margin-top:2px;">工笔重彩竖屏版 · 当前开放：第一关 炼气期 · 藏经阁 ${sum.totalDiscovered}/${sum.totalCatalog}</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="icon-btn gold" id="btn-open-guide">📖 教学</button>
+              <button class="icon-btn" id="btn-open-codex">📜 图鉴</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="stage-scroll" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="gb-panel" style="padding:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px;">
+              <span>开放关卡：<b style="color:#9e261b;">第 1 关 · ${REALM_NAMES[1]}</b>（${curStake.name}）</span>
+              <input id="seed-input" value="${customSeed}" placeholder="自定义 Seed（可选）" style="width:124px;padding:3px 6px;border:1px solid #c59b48;border-radius:4px;background:#fffdf7;font-size:11px;" />
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${[1, 2, 3, 4, 5, 6, 7, 8].map((anteNum) => {
+                const isOpen = anteNum <= OPEN_STAGE_COUNT;
+                return `<button class="mini-act" data-stage="${anteNum}" ${isOpen ? "" : "disabled"} title="${isOpen ? `已开放：第${anteNum}关 ${REALM_NAMES[anteNum]}` : "暂未开放，敬请期待"}" style="padding:3px 6px;${isOpen ? "background:#9e261b;border-color:#f4cf72;color:#fff5df;" : "background:#3c4a47;border-color:#7d8b87;color:#c9d3cf;"}">
+                  ${isOpen ? `✦ ${anteNum}.${REALM_NAMES[anteNum]}` : `🔒 ${anteNum}.${REALM_NAMES[anteNum]}`}
+                </button>`;
+              }).join("")}
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:5px;">当前默认开放第 1 关（炼气期 · 外劫→内劫→天劫Boss），其余关卡暂未开放。</div>
+          </div>
+
+          <div class="grid-2">
+            ${SECTS.map((s) => {
+              const best = profile.sectBestStake[s.id];
+              return `<div class="gb-card-item highlight">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <b style="font-family:var(--gb-font);font-size:15px;color:#1b3837;">${s.name}</b>
+                    ${best ? `<span style="font-size:10px;color:#1f6f58;font-weight:700;">✓已通关</span>` : ""}
+                  </div>
+                  <div style="font-size:11px;line-height:1.4;margin-top:4px;color:#3d372f;">${s.description}</div>
+                </div>
+                <button class="gb-btn gb-btn-red gb-btn-sm" data-sect="${s.id}">进入第一关</button>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-open-guide").onclick = () => { showGuide = true; guideTab = "tutorial"; tutorialStep = 0; render(); };
+      document.getElementById("btn-open-codex").onclick = () => { showCodex = true; render(); };
+      document.getElementById("seed-input").oninput = (e) => { customSeed = e.target.value; };
+      document.querySelectorAll("[data-sect]").forEach((b) => {
+        b.onclick = () => {
+          recordedEndForSeed = "";
+          state = createNewRun({ sectId: b.dataset.sect, stake: 1, seed: customSeed.trim() || undefined, maxAnte: OPEN_STAGE_COUNT });
+          selectedCardIds = []; selectedArtIdx = -1; showMoreDrawer = false;
+          addLog(`拜入宗门，开启第一关·${REALM_NAMES[1]} (Seed: ${state.seed})`);
+          render();
+        };
+      });
+    }
+
+    /* ===== 3 步新手教学 + 12 阶牌型速查表 ===== */
+    function renderGuideModal() {
+      const steps = [
+        {
+          title: "第 1/3 步：5 秒看懂灵牌大小（对应扑克 2–A）",
+          html: `
+            <p>手牌已<b>自动从大到小排好</b>！左上角大号数字 <b>2 → 14祖</b> 就是精确大小，右上角 <code>+N</code> 是基础灵力：</p>
+            <div class="rank-ladder">
+              <span class="rank-chip">2 二品</span><span class="rank-chip">3–10 凡品</span>
+              <span class="rank-chip immortal">11散(J)</span><span class="rank-chip immortal">12真(Q)</span>
+              <span class="rank-chip immortal">13尊(K)</span><span class="rank-chip supreme">14祖(A)</span>
+            </div>
+            <p><b>顺子（行气顺脉）</b>= 5 个连续数字（如 <code>9-10-11散-12真-13尊</code>，或 <code>14祖-2-3-4-5</code>）。</p>
+            <p><b>4 种灵根（花色）</b>：<b style="color:#1e5b88">玄水</b> → <b style="color:#1f6f58">青木</b> → <b style="color:#a82c22">赤火</b> → <b style="color:#9e6b1b">庚金</b> → <b style="color:#1e5b88">玄水</b>，相邻出牌触发五行相生！</p>`
+        },
+        {
+          title: "第 2/3 步：5 秒看懂出招与道法牌型",
+          html: `
+            <p>每招选 <b>1–5 张牌</b> 点「出招结算」，<b>道行 = 蓝色灵力 × 红色悟道</b>，累计达到顶栏目标劫数即可渡劫！</p>
+            <ul style="padding-left:16px;line-height:1.7;">
+              <li><b>两仪（对子）</b>：2 张同数字</li>
+              <li><b>三才（三条）</b>：3 张同数字</li>
+              <li><b>行气顺脉（顺子）</b>：5 张连续数字</li>
+              <li><b>纯元一气（同花）</b>：5 张同灵根色</li>
+              <li><b>阴阳合璧（葫芦）</b>：3 张同数字 + 2 张同数字</li>
+            </ul>
+            <p style="color:#9e261b;"><b>💡 懒人必点</b>：牌桌底部 <b>「💡 推荐」</b> 一键挑出最强纯计分牌型并自动排好五行相生！</p>`
+        },
+        {
+          title: "第 3/3 步：法宝顺序、八境破境与心魔",
+          html: `
+            <ul style="padding-left:16px;line-height:1.7;">
+              <li><b>法宝从左向右触发</b>：把 <code>+悟道</code> 法宝放左侧，<code>×道韵</code> 乘法法宝放右侧，点击法宝可左右移位或出售！</li>
+              <li><b>八境破境</b>：每大境击败 Boss 后炼化 1 枚永久「破境道果」。</li>
+              <li><b>正魔双修</b>：心魔值越高，魔道法宝越强，但 ≥5 会出现心魔覆面牌。</li>
+            </ul>`
+        }
+      ];
+      app.innerHTML = `
+        <div class="modal-full">
+          <div class="modal-head">
+            <b style="font-size:15px;">🎓 凡骨入门 · 教学与牌型速查</b>
+            <button class="icon-btn gold" id="btn-close-guide">开始游玩</button>
+          </div>
+          <div style="display:flex;gap:6px;padding:8px 12px 0;">
+            <button class="gb-btn ${guideTab === "tutorial" ? "gb-btn-red" : "gb-btn-blue"} gb-btn-sm" style="flex:1;" id="tab-tut">🎓 3步新手教学</button>
+            <button class="gb-btn ${guideTab === "hands" ? "gb-btn-red" : "gb-btn-blue"} gb-btn-sm" style="flex:1;" id="tab-hands">📖 12阶牌型表</button>
+          </div>
+          <div class="modal-body">
+            ${guideTab === "tutorial" ? `
+              <div class="gb-panel" style="font-size:12px;line-height:1.65;">
+                <h3 style="margin:0 0 8px;color:#9e261b;font-family:var(--gb-font);">${steps[tutorialStep].title}</h3>
+                ${steps[tutorialStep].html}
+                <div style="display:flex;justify-content:space-between;margin-top:12px;">
+                  <button class="gb-btn gb-btn-blue gb-btn-sm" id="tut-prev" ${tutorialStep === 0 ? "disabled" : ""}>← 上一步</button>
+                  ${tutorialStep < steps.length - 1
+                    ? `<button class="gb-btn gb-btn-green gb-btn-sm" id="tut-next">下一步 →</button>`
+                    : `<button class="gb-btn gb-btn-red gb-btn-sm" id="tut-done">学会了，进牌桌！</button>`}
+                </div>
+              </div>
+            ` : `
+              <table class="guide-table">
+                <thead><tr><th>道法（白话）</th><th>灵力×悟道</th><th>凑法</th></tr></thead>
+                <tbody>
+                  ${Object.values(HAND_DEFINITIONS).map((hd) => {
+                    const lv = state ? (state.handLevels[hd.id] || 1) : 1;
+                    const st = getHandStatsAtLevel(hd.id, lv);
+                    const pl = HAND_PLAIN[hd.id];
+                    return `<tr><td><b>${hd.name}</b><br/><span style="color:#1e5b88;">(${pl.alias}) Lv.${lv}</span></td><td><b>${st.qi}×${st.mult}</b></td><td>${pl.rule}</td></tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            `}
+          </div>
+        </div>
+      `;
+      document.getElementById("tab-tut").onclick = () => { guideTab = "tutorial"; render(); };
+      document.getElementById("tab-hands").onclick = () => { guideTab = "hands"; render(); };
+      const closeGuide = () => { localStorage.setItem(TUT_KEY, "1"); showGuide = false; render(); };
+      document.getElementById("btn-close-guide").onclick = closeGuide;
+      const p = document.getElementById("tut-prev"), n = document.getElementById("tut-next"), d = document.getElementById("tut-done");
+      if (p) p.onclick = () => { tutorialStep = Math.max(0, tutorialStep - 1); render(); };
+      if (n) n.onclick = () => { tutorialStep = Math.min(steps.length - 1, tutorialStep + 1); render(); };
+      if (d) d.onclick = closeGuide;
+    }
+
+    /* ===== 藏经阁图鉴 ===== */
+    function renderCodexModal() {
+      const sum = getCodexSummary(profile);
+      app.innerHTML = `
+        <div class="modal-full">
+          <div class="modal-head">
+            <b style="font-size:15px;">📜 宗门藏经阁 (${sum.totalDiscovered}/${sum.totalCatalog})</b>
+            <button class="icon-btn gold" id="btn-close-codex">返回</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="gb-panel" style="font-size:12px;">
+              收集度 <b>${sum.percent}%</b> · 总局数 ${profile.totalRuns} · 飞升 ${profile.totalWins} 次 · 最高单招 <b>${formatDaoScore(profile.highestHandScore)}</b>
+            </div>
+            <div class="grid-2" style="font-size:12px;">
+              <div class="gb-card-item"><span>本命法宝</span><b>${sum.artifacts[0]} / ${sum.artifacts[1]}</b></div>
+              <div class="gb-card-item"><span>修仙符箓</span><b>${sum.talismans[0]} / ${sum.talismans[1]}</b></div>
+              <div class="gb-card-item"><span>功法玉简</span><b>${sum.manuals[0]} / ${sum.manuals[1]}</b></div>
+              <div class="gb-card-item"><span>上古禁术</span><b>${sum.forbidden[0]} / ${sum.forbidden[1]}</b></div>
+              <div class="gb-card-item"><span>洞天秘传</span><b>${sum.vouchers[0]} / ${sum.vouchers[1]}</b></div>
+              <div class="gb-card-item"><span>天劫 Boss</span><b>${sum.bosses[0]} / ${sum.bosses[1]}</b></div>
+            </div>
+            <div class="gb-panel" style="font-size:11px;">
+              <b>最近战绩：</b>
+              ${profile.history.length === 0 ? `<div style="color:var(--muted);margin-top:4px;">暂无已完结战绩。</div>` : profile.history.slice(0, 6).map((h) => `<div style="margin-top:3px;">• [${h.outcome === "victory" ? "✨飞升" : "💀陨落"}] ${SECT_MAP[h.sectId]?.name || h.sectId} 第${h.reachedAnte}境 · 最高 ${formatDaoScore(h.highestHandScore)}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-close-codex").onclick = () => { showCodex = false; render(); };
+    }
+
+    load();
+    if (!localStorage.getItem(TUT_KEY)) { showGuide = true; guideTab = "tutorial"; tutorialStep = 0; }
+    render();
+  </script>
+</body>
+</html>
